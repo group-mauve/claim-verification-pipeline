@@ -11,7 +11,7 @@ each evidence sentence it used. Data: FEVER 1.0 and HotpotQA (distractor dev). R
 | 1 · Data and evaluation harness (M1) | 1–4 | done on Kaggle: all counts verified, corpus 50,000 pages / 308,328 sentences, 100% S/R evidence coverage |
 | 2 · Baselines (M1, M2) | 5–7 | done on Kaggle (results below) |
 | 3 · Pipeline v1 (M2, M3, M4; M1 integrates) | 8–14 | done on Kaggle (results below) |
-| 4 · Improvements, ablations, errors | 15–18 | code for 15–17 written; tests pass locally (models replaced by fakes); **not yet run on Kaggle** |
+| 4 · Improvements, ablations, errors | 15–18 | done: 15–17 on Kaggle (results below), 18 drafted in `docs/contributions.md` |
 | 5 · Demo, report, viva | 19–21 | not started |
 
 ## Repository layout
@@ -53,6 +53,7 @@ notebooks/06_verify_pipeline.ipynb  Prompts 12-14 (GPU)
 notebooks/07_ablations_errors.ipynb Prompts 15-17 (GPU)
 configs/pipeline_*.yaml    one file per pipeline row; pipeline_base.yaml lists the table rows
 data/README.md             data sources, file layout, Kaggle Dataset upload steps
+docs/contributions.md      Prompt 18: individual contribution summaries (M1-M4)
 outputs/<run_name>/<step>/ run.log, config_used.yaml, metrics.json for every script run
 ```
 
@@ -198,6 +199,34 @@ Design points to explain in the viva:
 - **Oracle substitution.** Each wrong prediction is blamed on the first stage whose correct input fixes it. The
   verifier is re-run on the annotated evidence with the same fitted thresholds, T and tau: if it is then right, the
   error is on the retrieval side (retriever, fusion / rerank, or the hop-2 link of the chain); if not, the verifier.
+
+### Phase 4 results (Kaggle, notebook 07)
+
+Best configuration, chosen on validation: two-hop chain (top 5) + RoBERTa-large-MNLI per sentence + calibration.
+Test = the class-balanced 5k subset (5,000 claims). "Real" = larger than twice the seed std AND the 95% paired
+bootstrap interval of the gap excludes 0.
+
+| Factor | Settings compared (FEVER score unless noted) | Real difference? |
+|---|---|---|
+| Retrieval method | BM25 0.6004, dense off the shelf 0.6288, dense fine-tuned 0.6200, hybrid RRF 0.6484, hybrid + rerank 0.6592 | rerank vs hybrid: yes (gap 0.0108, interval +0.0024 to +0.0192) |
+| Top-K (1,000-claim subset) | K = 5: 0.6570, 10: 0.6340, 20: 0.5850, 50: 0.5330; verifier 29 → 188 ms per claim | K = 5 vs 10: yes |
+| Hops | 1 hop 0.6592, 2 hops 0.6576 | no (interval −0.0006 to +0.0040) |
+| Verifier (macro-F1) | RoBERTa-large-MNLI 0.6919, DeBERTa-v3-base 0.5706 | yes (gap 0.1213) |
+| Verifier, 300 claims (macro-F1) | RoBERTa-large-MNLI 0.6516, Qwen2.5-1.5B zero-shot 0.6379 (ECE 0.0380 vs 0.1839) | no (interval −0.0430 to +0.0768) |
+| Aggregation (macro-F1) | per sentence 0.6919, concatenated premise 0.6466 | yes (gap 0.0453) |
+| Calibration (ECE) | off 0.2516, on 0.1868; macro-F1 and FEVER unchanged | — |
+| Seeds 42 / 43 / 44 | FEVER 0.6592 / 0.6594 / 0.6592, std 0.0001 | — |
+
+Error analysis (best configuration, 1,712 wrong predictions of 5,000, i.e. not FEVER-correct; 50-claim sample
+stratified by gold label): verifier 45.5% of all wrong predictions (30 of 50 in the sample), calibration (a
+SUPPORTS/REFUTES answer on a NOT ENOUGH INFO claim) 42.1% (17 of 50), evidence chain 7.8% (2), fusion / rerank
+4.5% (1), retriever 0.1% (0). 96 wrong predictions are flagged as possible annotation gaps.
+
+Claim-only baseline (deberta-v3-base on claim text only): accuracy 0.6276 / macro-F1 0.6158 on all 19,998 dev
+claims (TF-IDF 0.5077 / 0.4931, majority 0.3333 / 0.1667). On the 5k subset: claim-only macro-F1 0.6274 vs the
+best configuration 0.6919 (+0.0645). The system gives the claim-only label on 60.9% of claims and is right on
+52.3% of the claims the claim-only model gets wrong. Words most associated with REFUTES: exclusively, incapable,
+avoided, refuses, anyone, refused, only.
 
 ## NLI checkpoints and FEVER leakage (Prompt 12)
 
