@@ -36,6 +36,31 @@ def test_takeaway_uses_twice_the_seed_std():
     assert "tie" in takeaway([{"setting": "x", "m": 0.5}, {"setting": "y", "m": 0.5}], "m", {"m": 0.01})
 
 
+def test_bootstrap_decides_real_gaps():
+    from src.experiments.ablations import bootstrap_gap
+
+    rng = np.random.default_rng(0)
+    ids, gold = np.arange(2000), rng.integers(0, 3, 2000)
+
+    def res(p_correct, seed):
+        correct = np.random.default_rng(seed).random(2000) < p_correct
+        return {"_ids": ids, "_gold": gold, "_correct": correct, "_labels": np.where(correct, gold, (gold + 1) % 3)}
+
+    big, small, same = res(0.70, 1), res(0.60, 2), res(0.70, 1)
+    lo, hi = bootstrap_gap("fever_score", big, small)
+    assert lo > 0.05 and hi < 0.15
+    assert bootstrap_gap("ece", big, small) is None
+    assert bootstrap_gap("fever_score", big, {**small, "_ids": ids + 1}) is None  # different claims
+    rows = [{"setting": "a", "fever_score": 0.70, "_res": big}, {"setting": "b", "fever_score": 0.60, "_res": small}]
+    assert takeaway(rows, "fever_score", {"fever_score": 0.001}).endswith("Real difference: yes.")
+    # tiny seed std but a gap of one claim in 2,000: the bootstrap interval includes 0, so not real
+    near = {**same, "_correct": same["_correct"].copy()}
+    near["_correct"][np.argmin(near["_correct"])] = True
+    rows = [{"setting": "a", "fever_score": float(near["_correct"].mean()), "_res": near},
+            {"setting": "b", "fever_score": float(same["_correct"].mean()), "_res": same}]
+    assert takeaway(rows, "fever_score", {"fever_score": 0.0001}).endswith("Real difference: no.")
+
+
 def test_stratified_sample_moves_unused_quota():
     items = [{"id": i, "g": g} for i, g in enumerate(["A"] * 10 + ["B"] * 2 + ["C"] * 10)]
     out = stratified_sample(items, "g", 12, seed=42)
@@ -131,11 +156,14 @@ def test_phase4_end_to_end(tiny, monkeypatch):
 
     # ---- Prompt 15
     co = load_config("configs/claim_only.yaml")
-    co["claim_only"]["system_rows"] = ["pipeline/does_not_exist", "pipeline/bm25_nli"]
+    co["claim_only"]["systems"] = [{"name": "best", "run": "ablations", "file": "predictions_best_test.jsonl"},
+                                   {"name": "missing", "run": "pipeline/does_not_exist"},
+                                   {"name": "bm25", "run": "pipeline/bm25_nli", "file": "predictions_test.jsonl"}]
     co["claim_only"].update(min_word_count=2, n_words=5, tfidf_min_df=1)
     co.pop("paths")
     assert CO.main(["--config", write_cfg("co", co)]) == 0
     cm = json.loads((out / "claim_only" / "metrics.json").read_text())
-    assert cm["comparison"]["system_row"] == "pipeline/bm25_nli" and 0 <= cm["comparison"]["agreement"] <= 1
+    assert [c["system"] for c in cm["comparison"]] == ["best", "bm25"] and all(0 <= c["agreement"] <= 1 for c in cm["comparison"])
+    assert all(c["n"] == 15 for c in cm["comparison"])  # tiny test_5k = test_full, so both share one table
     assert {"Majority class", "TF-IDF + logistic regression"} <= set(cm["results"])
     assert "Full system" in (out / "claim_only" / "table.md").read_text(encoding="utf-8")

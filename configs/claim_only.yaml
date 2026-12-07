@@ -18,6 +18,10 @@ claim_only:
   min_word_count: 20         # REFUTES word list: words in at least this many train claims
   n_words: 10
   tfidf_min_df: 2            # TF-IDF keeps 1-2 grams seen in at least this many train claims
-  system_rows:               # full-system predictions to compare with (outputs of notebook 06), first found is used
-    - pipeline/calibration_nei_when_unsure
-    - pipeline/hybrid_nli
+  systems:                   # full systems to compare with; each is compared on the claims its predictions cover
+    - name: best configuration (Prompt 16)          # 5k test subset; needs notebook 07's ablations step first
+      run: ablations
+      file: predictions_best_test.jsonl
+    - name: Phase 3 pipeline (hybrid + 2-hop + calibration)   # all dev claims; output of notebook 06
+      run: pipeline/calibration_nei_when_unsure
+      file: predictions_test.jsonl

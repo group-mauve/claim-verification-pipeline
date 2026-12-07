@@ -34,6 +34,7 @@ from src.retrieval.common import evaluate_run, find_output, resolve_run
 from src.retrieval.hybrid import fuse_runs
 from src.retrieval.rerank import cross_encoder_scorer, rerank_run
 from src.utils import load_config, resolve, save_json, set_seed, start_run, write_jsonl
+from src.verify.evidence import macro_f1_idx
 
 METRICS = ["recall@10", "mrr", "sf_recall", "label_accuracy", "macro_f1", "fever_score", "ece", "ms_per_query"]
 
@@ -51,8 +52,34 @@ def row_from(factor: str, setting_name: str, res: dict, recall_k: int = 10, extr
     }
 
 
+def bootstrap_gap(metric: str, ra: dict | None, rb: dict | None, n_boot: int = 1000, seed: int = 42):
+    """95% paired-bootstrap interval of metric(a) - metric(b) over the test claims, or None when the two rows
+    were not evaluated on the same claims (or the metric is not per-claim, e.g. ECE)."""
+    if ra is None or rb is None or metric not in ("fever_score", "label_accuracy", "macro_f1"):
+        return None
+    if "_ids" not in ra or "_ids" not in rb or not np.array_equal(ra["_ids"], rb["_ids"]):
+        return None
+    n = len(ra["_ids"])
+    idx = np.random.default_rng(seed).integers(0, n, (n_boot, n))
+    if metric == "fever_score":
+        va, vb = ra["_correct"].astype(float), rb["_correct"].astype(float)
+        diffs = va[idx].mean(1) - vb[idx].mean(1)
+    elif metric == "label_accuracy":
+        va, vb = (ra["_labels"] == ra["_gold"]).astype(float), (rb["_labels"] == rb["_gold"]).astype(float)
+        diffs = va[idx].mean(1) - vb[idx].mean(1)
+    else:
+        g, la, lb = ra["_gold"], ra["_labels"], rb["_labels"]
+        diffs = np.array([macro_f1_idx(g[i], la[i]) - macro_f1_idx(g[i], lb[i]) for i in idx])
+    lo, hi = np.percentile(diffs, [2.5, 97.5])
+    return float(lo), float(hi)
+
+
 def takeaway(rows: list[dict], metric: str, noise: dict, higher_is_better: bool = True) -> str:
-    """One data-driven sentence: best setting, runner-up, and whether the gap exceeds twice the seed std."""
+    """One data-driven sentence: best setting, runner-up, and whether the gap is real.
+
+    Real = larger than twice the std over fine-tuning seeds AND the 95% paired-bootstrap interval over test claims
+    excludes 0. The seed std alone is not enough: the seeds change only the dense retriever, so it can be tiny
+    while a gap of a few claims is still test-set noise."""
     vals = [r for r in rows if r.get(metric) is not None and not (isinstance(r[metric], float) and np.isnan(r[metric]))]
     if len(vals) < 2:
         return ""
@@ -64,9 +91,17 @@ def takeaway(rows: list[dict], metric: str, noise: dict, higher_is_better: bool 
     text = (f"{best['setting']} is best on {metric} ({best[metric]:.4f}); next is {second['setting']} ({second[metric]:.4f}), "
             f"a gap of {abs(gap):.4f}")
     std = noise.get(metric)
-    if std is not None and not np.isnan(std):
-        text += f", {'larger than' if abs(gap) > 2 * std else 'within'} twice the seed std ({2 * std:.4f})"
-    return text + "."
+    std = None if std is None or np.isnan(std) else std
+    ci = bootstrap_gap(metric, best.get("_res"), second.get("_res"))
+    parts = []
+    if std is not None:
+        parts.append(f"{'larger than' if abs(gap) > 2 * std else 'within'} twice the seed std ({2 * std:.4f})")
+    if ci is not None:
+        parts.append(f"95% bootstrap interval of the gap over test claims [{ci[0]:+.4f}, {ci[1]:+.4f}]")
+    if not parts:
+        return text + "."
+    real = (std is None or abs(gap) > 2 * std) and (ci is None or ci[0] > 0 or ci[1] < 0)
+    return text + "; " + "; ".join(parts) + f". Real difference: {'yes' if real else 'no'}."
 
 
 def measure_verifier_ms(eng: Engine, verifier: str, aggregation: str, claims: list[dict], k: int, n: int) -> float:
@@ -162,6 +197,7 @@ def main(argv=None) -> int:
 
     def add(factor, name, res, **kw):
         r = row_from(factor, name, res, **kw)
+        r["_res"] = res  # per-claim arrays for the bootstrap; not written out
         rows.append(r)
         groups.setdefault(factor, []).append(r)
 
@@ -240,6 +276,7 @@ def main(argv=None) -> int:
     # ---- write
     out_dir = resolve(cfg["paths"]["outputs_dir"]) / "tables"
     out_dir.mkdir(parents=True, exist_ok=True)
+    rows = [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]
     df = pd.DataFrame(rows)
     df.to_csv(out_dir / "ablations.csv", index=False)
 
@@ -256,7 +293,8 @@ def main(argv=None) -> int:
              f"Test claims: {eng.test_split} ({len(eng.claims['test']):,}); Top-K rows use a balanced {A['topk_subset']:,}-claim subset, "
              "and their Recall@10 column holds Recall@K on all test claims. SF recall = supporting-fact recall of the 5 predicted sentences.",
              "ms/query = retriever latency measured by its own script; Top-K rows add the verifier's measured time per claim.",
-             "A gap is called real only if it is larger than twice the standard deviation over the fine-tuning seeds."]
+             "A gap is called real only if it is larger than twice the standard deviation over the fine-tuning seeds AND its "
+             "95% paired-bootstrap interval over the test claims (1,000 resamples) excludes 0."]
     md = "# Ablations\n\n" + "\n".join(lines) + "\n\n## Takeaways\n\n" + "\n".join(f"- **{k}**: {v}" for k, v in takeaways.items()) + \
          "\n\n## Notes\n\n" + "\n".join(f"- {n}" for n in notes) + "\n"
     (out_dir / "ablations.md").write_text(md, encoding="utf-8")

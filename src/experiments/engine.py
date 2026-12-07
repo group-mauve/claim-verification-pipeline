@@ -20,7 +20,7 @@ import random
 import numpy as np
 
 from src.chain.two_hop import evidence_quality
-from src.eval.metrics import fever_score
+from src.eval.metrics import fever_score, is_strictly_correct
 from src.pipeline import decide, end_to_end_metrics, predictions
 from src.retrieval.common import (
     evaluate_run,
@@ -154,8 +154,12 @@ class Engine:
             run = self.run(setting["source"], "test")
             out["retrieval"] = evaluate_run({c["id"]: run.get(c["id"], []) for c in test}, test, ks=(5, 10, 20, 50))
         out["retrieval_ms"] = self.retrieval_ms(setting["source"]) if setting["source"] != "chain" else self.retrieval_ms("auto")
+        # per-claim results (small arrays), used for the paired bootstrap between ablation rows
+        out.update({"_ids": np.array([c["id"] for c in test]), "_gold": gold_indices(test), "_labels": labels,
+                    "_correct": np.array([is_strictly_correct(p["predicted_label"], p["predicted_evidence"], c["label"], c["evidence"])
+                                          for p, c in zip(preds, test)])})
         if keep:
-            out.update({"_labels": labels, "_conf": conf, "_evid": ev["test"], "_agg": agg["test"], "_table": tab["test"], "_preds": preds})
+            out.update({"_conf": conf, "_evid": ev["test"], "_agg": agg["test"], "_table": tab["test"], "_preds": preds})
         self.log.info(f"{describe(setting)}: macro-F1 {out['macro_f1']:.4f} | FEVER {out['fever_score']:.4f} | ECE {out['ece']:.4f} | "
                       f"val macro-F1 {out['val_macro_f1']:.4f}")
         return out

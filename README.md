@@ -176,10 +176,10 @@ better, which is why Phase 4 chooses the verifier and aggregation on validation.
 
 The same steps from a shell, in order (after Phase 3):
 ```
-python -m src.experiments.claim_only --config configs/claim_only.yaml       # Prompt 15
 python -m src.retrieval.finetune     --config configs/finetune.yaml --seed 44  # third seed for the noise rows
 python -m src.experiments.ablations  --config configs/ablations.yaml        # Prompt 16 (--skip-llm to drop the LLM rows)
 python -m src.analysis.errors        --config configs/errors.yaml           # Prompt 17 (needs Prompt 16's best_config.json)
+python -m src.experiments.claim_only --config configs/claim_only.yaml       # Prompt 15 (after 16: compares with the best config)
 ```
 
 Design points to explain in the viva:
@@ -189,7 +189,12 @@ Design points to explain in the viva:
 - **Ablation test set.** The class-balanced 5k subset; the Top-K rows use a balanced 1,000-claim subset because
   K = 50 means 50 verifier calls per claim, and the LLM rows use 300 claims.
 - **Real differences.** The best configuration is rebuilt from dense models fine-tuned with seeds 42, 43, 44 (fusion
-  and rerank recomputed); a gap counts as real only if it is larger than twice the standard deviation over seeds.
+  and rerank recomputed). A gap counts as real only if it is larger than twice the standard deviation over seeds
+  AND its 95% paired-bootstrap interval over the test claims excludes 0. The seeds change only the dense retriever,
+  and after fusion and reranking the top 5 barely moves (seed std about 0.0001), so the seed test alone would call
+  a gap of a few claims real; the bootstrap adds the sampling noise of the test set.
+- **Claim-only comparison.** Each full system is compared with the claim-only model on the same claims: the best
+  configuration on the 5k subset, the Phase 3 pipeline on all dev claims.
 - **Oracle substitution.** Each wrong prediction is blamed on the first stage whose correct input fixes it. The
   verifier is re-run on the annotated evidence with the same fitted thresholds, T and tau: if it is then right, the
   error is on the retrieval side (retriever, fusion / rerank, or the hop-2 link of the chain); if not, the verifier.

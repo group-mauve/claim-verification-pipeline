@@ -14,8 +14,10 @@ Models
 - a transformer (microsoft/deberta-v3-base) fine-tuned 1 epoch on the claims (batch 32, lr 2e-5, 10% warmup).
 Words most associated with REFUTES: smoothed log-odds ratio of each word in REFUTES vs other train claims
 (words in at least 20 claims), with the share of claims containing the word that are REFUTES.
-Agreement: on the test claims, how often the full system's label equals the claim-only label, and how
-accurate the full system is where the claim-only model is wrong (claims the wording alone cannot settle).
+Comparison: each full system in cfg["claim_only"]["systems"] (the Prompt 16 best configuration on the 5k subset,
+the Phase 3 pipeline on all dev claims) is compared with the claim-only models ON THE SAME CLAIMS: accuracy,
+macro-F1, how often it gives the claim-only label, and how accurate it is where the claim-only model is wrong
+(claims the wording alone cannot settle). Run it after Prompt 16 so the best configuration is included.
 Outputs in outputs/claim_only/: metrics.json, table.md, refutes_words.csv, predictions_test.jsonl.
 """
 from __future__ import annotations
@@ -113,15 +115,29 @@ def train_transformer(train: list[dict], tests: dict, cc: dict, seed: int, run_d
     return {name: trainer.predict(ds(cl, False)).predictions.argmax(1) for name, cl in tests.items()}
 
 
-def system_predictions(cfg: dict, ids: list) -> tuple[str, np.ndarray] | tuple[None, None]:
-    """Labels of the full system on the test claims, from the first pipeline row whose predictions exist."""
-    for row in cfg["claim_only"]["system_rows"]:
-        path = find_output(cfg, row, "predictions_test.jsonl")
-        if path is not None:
-            by_id = {p["id"]: INDEX_OF[p["predicted_label"]] for p in read_jsonl(path)}
-            if all(i in by_id for i in ids):
-                return row, np.array([by_id[i] for i in ids])
-    return None, None
+def system_predictions(cfg: dict, ids: list) -> list[tuple[str, list, np.ndarray]]:
+    """Every full system whose predictions are found: (name, claim ids it covers in test order, labels).
+
+    cfg["claim_only"]["systems"] = [{name, run, file}]; e.g. the Prompt 16 best configuration covers only the
+    5k test subset, the Phase 3 pipeline rows cover all dev claims."""
+    out = []
+    for s in cfg["claim_only"]["systems"]:
+        path = find_output(cfg, s["run"], s.get("file", "predictions_test.jsonl"))
+        if path is None:
+            continue
+        by_id = {p["id"]: INDEX_OF[p["predicted_label"]] for p in read_jsonl(path)}
+        covered = [i for i in ids if i in by_id]
+        if covered:
+            out.append((s["name"], covered, np.array([by_id[i] for i in covered])))
+    return out
+
+
+def compare(co: np.ndarray, sys_pred: np.ndarray, gold: np.ndarray) -> dict:
+    """How the full system relates to the claim-only model on the same claims."""
+    wrong_co = co != gold
+    return {"agreement": float((co == sys_pred).mean()),
+            "system_accuracy_where_claim_only_wrong": float((sys_pred[wrong_co] == gold[wrong_co]).mean()) if wrong_co.any() else float("nan"),
+            "system_accuracy_where_claim_only_right": float((sys_pred[~wrong_co] == gold[~wrong_co]).mean()) if (~wrong_co).any() else float("nan")}
 
 
 def main(argv=None) -> int:
@@ -149,44 +165,53 @@ def main(argv=None) -> int:
     tw.to_csv(run_dir / "refutes_words.csv", index=False)
     log.info("Words most associated with REFUTES (train claims):\n" + tw.round(3).to_string(index=False))
 
-    # ---- compare with the full system
+    # ---- compare with the full systems, each on the claims its predictions cover
     main_name = list(preds)[-1]
-    co = preds[main_name]["test"]
     ids = [c["id"] for c in tests["test"]]
-    row, sys_pred = system_predictions(cfg, ids)
-    rows = [(name, r["test"]) for name, r in results.items()]
-    comparison = {}
-    if sys_pred is not None:
-        sys_rep = classification_report(gold["test"], sys_pred)
-        rows.append((f"Full system ({row})", sys_rep))
-        wrong_co = co != gold["test"]
-        comparison = {
-            "system_row": row, "agreement": float((co == sys_pred).mean()),
-            "system_accuracy_where_claim_only_wrong": float((sys_pred[wrong_co] == gold["test"][wrong_co]).mean()),
-            "system_accuracy_where_claim_only_right": float((sys_pred[~wrong_co] == gold["test"][~wrong_co]).mean()),
-            "macro_f1_gap": sys_rep["macro_f1"] - results[main_name]["test"]["macro_f1"],
-        }
-        log.info(f"Full system ({row}) vs claim-only: same label on {comparison['agreement']:.1%} of claims; system accuracy "
-                 f"{comparison['system_accuracy_where_claim_only_right']:.3f} where claim-only is right, "
-                 f"{comparison['system_accuracy_where_claim_only_wrong']:.3f} where it is wrong; macro-F1 gap {comparison['macro_f1_gap']:+.4f}")
-    else:
-        log.warning("No full-system predictions found (attach the output of notebook 06); comparison skipped.")
+    pos = {i: n for n, i in enumerate(ids)}
+    gold_t = gold["test"]
+    sets = [("all test claims", ids, [])]  # (title, claim ids, [(system name, labels)])
+    for name, covered, labels in system_predictions(cfg, ids):
+        for title, s_ids, systems in sets:
+            if s_ids == covered:
+                systems.append((name, labels))
+                break
+        else:
+            sets.append((f"the {len(covered):,} claims covered by {name}", covered, [(name, labels)]))
+    if not any(systems for _, _, systems in sets):
+        log.warning("No full-system predictions found (attach the outputs of notebooks 06 / 07); comparison skipped.")
 
-    lines = ["| Model | Sees | Accuracy | Macro-F1 | F1 S / R / NEI |", "|---|---|---|---|---|"]
-    for name, r in rows:
+    def line(name, sees, r):
         f = r["per_class_f1"]
-        sees = "claim + evidence" if name.startswith("Full system") else "claim only"
-        lines.append(f"| {name} | {sees} | {r['accuracy']:.4f} | {r['macro_f1']:.4f} | {f[LABELS[0]]:.3f} / {f[LABELS[1]]:.3f} / {f[LABELS[2]]:.3f} |")
+        return f"| {name} | {sees} | {r['accuracy']:.4f} | {r['macro_f1']:.4f} | {f[LABELS[0]]:.3f} / {f[LABELS[1]]:.3f} / {f[LABELS[2]]:.3f} |"
+
+    md = f"# Claim-only baseline (test: {split}, {len(ids):,} claims)\n"
+    comparison = []
+    for title, s_ids, systems in sets:
+        if title != "all test claims" and not systems:
+            continue
+        idx = np.array([pos[i] for i in s_ids])
+        g = gold_t[idx]
+        lines = ["| Model | Sees | Accuracy | Macro-F1 | F1 S / R / NEI |", "|---|---|---|---|---|"]
+        lines += [line(name, "claim only", classification_report(g, p["test"][idx])) for name, p in preds.items()]
+        notes = []
+        for name, labels in systems:
+            rep = classification_report(g, labels)
+            lines.append(line(f"Full system: {name}", "claim + evidence", rep))
+            c = {"system": name, "claims": title, "n": len(s_ids), **compare(preds[main_name]["test"][idx], labels, g),
+                 "system_macro_f1": rep["macro_f1"], "claim_only_macro_f1": classification_report(g, preds[main_name]["test"][idx])["macro_f1"]}
+            c["macro_f1_gap"] = c["system_macro_f1"] - c["claim_only_macro_f1"]
+            comparison.append(c)
+            notes.append(f"{name}: same label as the claim-only model on {c['agreement']:.1%} of these claims; right on "
+                         f"{c['system_accuracy_where_claim_only_wrong']:.1%} of the claims the claim-only model gets wrong and on "
+                         f"{c['system_accuracy_where_claim_only_right']:.1%} of those it gets right; macro-F1 gap {c['macro_f1_gap']:+.4f}.")
+            log.info(f"[{title}] {notes[-1]}")
+        md += f"\n## On {title} ({len(s_ids):,})\n\n" + "\n".join(lines) + "\n" + "".join(f"\n- {n}" for n in notes) + ("\n" if notes else "")
     words_md = ", ".join(f"{w} ({s:.0%} REFUTES)" for w, s in zip(tw["word"], tw["share_refutes"]))
-    md = (f"# Claim-only baseline (test: {split}, {len(ids):,} claims)\n\n" + "\n".join(lines) +
-          f"\n\nWords most associated with REFUTES in the train claims: {words_md}.\n")
-    if comparison:
-        md += (f"\nThe full system gives the same label as the claim-only model on {comparison['agreement']:.1%} of test claims. "
-               f"Where the claim-only model is wrong, the full system is right {comparison['system_accuracy_where_claim_only_wrong']:.1%} "
-               f"of the time; where it is right, {comparison['system_accuracy_where_claim_only_right']:.1%}.\n")
+    md += f"\nWords most associated with REFUTES in the train claims: {words_md}.\n"
     (run_dir / "table.md").write_text(md, encoding="utf-8")
     log.info("\n" + md)
-    write_jsonl([{"id": i, "predicted_label": LABELS[int(p)]} for i, p in zip(ids, co)], run_dir / "predictions_test.jsonl")
+    write_jsonl([{"id": i, "predicted_label": LABELS[int(p)]} for i, p in zip(ids, preds[main_name]["test"])], run_dir / "predictions_test.jsonl")
     save_json({"test_split": split, "results": results, "refutes_words": tw.to_dict("records"), "comparison": comparison},
               run_dir / "metrics.json")
     return 0
