@@ -1,0 +1,141 @@
+"""Phase 4 tests: claim-only baseline (Prompt 15), ablations (Prompt 16), error analysis (Prompt 17).
+
+Unit tests for the small helpers, then one end-to-end run on the tiny corpus with fake models, built on the
+Phase 3 outputs. The end-to-end run loads the real configs/*.yaml and only swaps models and sizes, so a key
+missing from a config fails here and not on Kaggle.
+"""
+import json
+
+import numpy as np
+import pandas as pd
+
+from src.analysis.errors import attribute, stratified_sample
+from src.experiments.ablations import takeaway
+from src.experiments.claim_only import refutes_words
+from src.experiments.engine import stratified_subset
+from src.utils import load_config
+from fakes import FakeNLIScorer, overlap
+from test_phase3 import run_phase3
+
+
+def claim(cid, label, sets):
+    """FEVER-format claim; sets = [[(page, sent), ...], ...]."""
+    ev = [[[0, 0, p, s] for p, s in g] for g in sets] if sets else [[[0, None, None, None]]]
+    return {"id": cid, "label": label, "claim": f"claim {cid}", "evidence": ev}
+
+
+# ----------------------------------------------------------------- helpers
+def test_takeaway_uses_twice_the_seed_std():
+    rows = [{"setting": "a", "fever_score": 0.50}, {"setting": "b", "fever_score": 0.45}, {"setting": "c", "fever_score": None}]
+    assert "a is best" in takeaway(rows, "fever_score", {"fever_score": 0.01}) and "larger than twice" in takeaway(rows, "fever_score", {"fever_score": 0.01})
+    assert "within twice" in takeaway(rows, "fever_score", {"fever_score": 0.03})
+    assert "twice" not in takeaway(rows, "fever_score", {})
+    ece = [{"setting": "off", "ece": 0.3}, {"setting": "on", "ece": 0.07}]
+    assert takeaway(ece, "ece", {}, higher_is_better=False).startswith("on is best")
+    assert takeaway(rows[:1], "fever_score", {}) == ""
+    assert "tie" in takeaway([{"setting": "x", "m": 0.5}, {"setting": "y", "m": 0.5}], "m", {"m": 0.01})
+
+
+def test_stratified_sample_moves_unused_quota():
+    items = [{"id": i, "g": g} for i, g in enumerate(["A"] * 10 + ["B"] * 2 + ["C"] * 10)]
+    out = stratified_sample(items, "g", 12, seed=42)
+    assert len(out) == 12 and len({o["id"] for o in out}) == 12
+    assert sum(o["g"] == "B" for o in out) == 2
+    assert out == stratified_sample(items, "g", 12, seed=42)
+    assert len(stratified_sample(items, "g", 50, seed=1)) == 22
+
+
+def test_stratified_subset_is_balanced_and_keeps_order():
+    claims = [{"id": i, "label": ["S", "R", "N"][i % 3] if i < 30 else "S"} for i in range(60)]
+    sub = stratified_subset(claims, 9, seed=42)
+    assert [c["id"] for c in sub] == sorted(c["id"] for c in sub)
+    assert {lab: sum(c["label"] == lab for c in sub) for lab in "SRN"} == {"S": 3, "R": 3, "N": 3}
+
+
+def test_attribute_first_stage_whose_correct_input_fixes_the_error():
+    one = claim(1, "SUPPORTS", [[("P", 1)]])
+    assert attribute(claim(0, "NOT ENOUGH INFO", None), "SUPPORTS", [], set(), None) == "calibration"
+    assert attribute(one, "REFUTES", [("P", 1)], {"P"}, "REFUTES") == "verifier"           # evidence right, label wrong
+    assert attribute(one, "REFUTES", [("X", 0)], {"P"}, "REFUTES") == "verifier"           # wrong even on gold evidence
+    assert attribute(one, "REFUTES", [("X", 0)], {"X"}, "SUPPORTS") == "retriever"         # gold page never retrieved
+    assert attribute(one, "REFUTES", [("X", 0)], {"P", "X"}, "SUPPORTS") == "fusion / rerank"
+    assert attribute(one, "SUPPORTS", [("X", 0)], {"X"}, "SUPPORTS") == "retriever"        # label right, evidence missing
+    two = claim(2, "SUPPORTS", [[("P", 1), ("Q", 2)]])
+    assert attribute(two, "SUPPORTS", [("P", 1), ("X", 0)], {"P", "Q"}, "SUPPORTS") == "evidence chain"
+    assert attribute(two, "SUPPORTS", [("X", 0)], {"P", "Q"}, "SUPPORTS") == "fusion / rerank"
+
+
+def test_refutes_words_finds_negation():
+    train = ([{"claim": "X is not a film", "label": "REFUTES"}] * 30 + [{"claim": "X is a film", "label": "SUPPORTS"}] * 30
+             + [{"claim": "Y was never born", "label": "REFUTES"}] * 5)
+    tw = refutes_words(train, min_count=20, n=3)
+    assert tw.iloc[0]["word"] == "not" and tw.iloc[0]["share_refutes"] == 1.0
+    assert "never" not in set(tw["word"])  # below min_count
+
+
+# ----------------------------------------------------------------- end to end: Prompts 15 -> 17
+def test_phase4_end_to_end(tiny, monkeypatch):
+    from src.analysis import errors as ER
+    from src.experiments import ablations as AB
+    from src.experiments import claim_only as CO
+    from src.experiments import engine as EN
+    from src.retrieval import finetune as F
+
+    root, write_cfg, ft_cfg = run_phase3(tiny, monkeypatch)
+    out = root / "outputs"
+    assert F.main(["--config", ft_cfg, "--seed", "43"]) == 0  # second seed; seed 44 is missing on purpose
+    assert (out / "dense_ft_seed43" / "run_test.jsonl").exists()
+
+    monkeypatch.setattr(EN, "NLIScorer", FakeNLIScorer)
+    monkeypatch.setattr(EN, "LLMScorer", FakeNLIScorer)
+    monkeypatch.setattr(AB, "cross_encoder_scorer", lambda cfg: (lambda a, b: np.array([overlap(x, y) for x, y in zip(a, b)]), "cpu"))
+
+    def fake_transformer(train, tests, cc, seed, run_dir, log):
+        return {k: np.array([0 if "1" in c["claim"] else 2 for c in v]) for k, v in tests.items()}
+
+    monkeypatch.setattr(CO, "train_transformer", fake_transformer)
+
+    # ---- Prompt 16: real config, fake models, tiny sizes
+    ab = load_config("configs/ablations.yaml")
+    ab["verifiers"] = {"deberta": {**ab["verifiers"]["deberta"], "model": "fake/nli-main", "fp16": False, "max_length": 64, "batch_size": 8},
+                       "roberta": {**ab["verifiers"]["roberta"], "model": "fake/nli-other", "fp16": False, "max_length": 64, "batch_size": 8},
+                       "llm": {**ab["verifiers"]["llm"], "model": "fake/llm", "fp16": False, "max_length": 64, "batch_size": 8}}
+    ab["pipeline"]["threshold_grid"] = [0.2, 0.4, 0.6, 0.8]
+    ab["rerank"].update(model="fake", top_n=10, fp16=False)
+    ab["ablation"].update(retrievers={"bm25": "BM25", "dense_ft": "Dense fine-tuned", "hybrid": "Hybrid RRF", "rerank": "Hybrid RRF + rerank"},
+                          top_k=[3, 5], topk_subset=9, latency_claims=3, llm_claims=9)
+    ab.pop("paths")
+    assert AB.main(["--config", write_cfg("ab", ab)]) == 0
+    table = pd.read_csv(out / "tables" / "ablations.csv")
+    assert {"Retrieval method", "Top-K", "Hops", "Reranking", "Verifier", "Verifier (300-claim subset)", "Aggregation",
+            "Calibration", "Seeds"} <= set(table["factor"])
+    seeds = table[table["factor"] == "Seeds"]["setting"].tolist()
+    assert seeds[:2] == ["seed42", "seed43"] and seeds[-1].endswith("std")      # seed 44 skipped, mean +/- std of 2
+    assert table["fever_score"].dropna().between(0, 1).all()
+    best = json.loads((out / "ablations" / "best_config.json").read_text())
+    assert best["verifier"] in ("deberta", "roberta") and best["aggregation"] in ("rule", "concat")
+    assert len((out / "ablations" / "predictions_best_test.jsonl").read_text().splitlines()) == 15
+    assert "## Takeaways" in (out / "tables" / "ablations.md").read_text(encoding="utf-8")
+
+    # ---- Prompt 17
+    er = load_config("configs/errors.yaml")
+    er["verifiers"], er["pipeline"] = ab["verifiers"], ab["pipeline"]
+    er["errors"]["n_sample"] = 6
+    er.pop("paths")
+    assert ER.main(["--config", write_cfg("er", er)]) == 0
+    em = json.loads((out / "analysis" / "metrics.json").read_text())
+    assert sum(em["sample_counts"].values()) == min(6, em["n_wrong"]) and sum(em["all_counts"].values()) == em["n_wrong"]
+    assert set(em["all_counts"]) <= set(ER.STAGES) and 0 <= em["oracle_accuracy"] <= 1
+    assert "| Stage |" in (out / "tables" / "errors.md").read_text(encoding="utf-8")
+    assert (out / "analysis" / "errors_examples.md").exists()
+
+    # ---- Prompt 15
+    co = load_config("configs/claim_only.yaml")
+    co["claim_only"]["system_rows"] = ["pipeline/does_not_exist", "pipeline/bm25_nli"]
+    co["claim_only"].update(min_word_count=2, n_words=5, tfidf_min_df=1)
+    co.pop("paths")
+    assert CO.main(["--config", write_cfg("co", co)]) == 0
+    cm = json.loads((out / "claim_only" / "metrics.json").read_text())
+    assert cm["comparison"]["system_row"] == "pipeline/bm25_nli" and 0 <= cm["comparison"]["agreement"] <= 1
+    assert {"Majority class", "TF-IDF + logistic regression"} <= set(cm["results"])
+    assert "Full system" in (out / "claim_only" / "table.md").read_text(encoding="utf-8")

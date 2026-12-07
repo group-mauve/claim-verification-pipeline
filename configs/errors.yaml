@@ -1,0 +1,9 @@
+# Prompt 17: error analysis by oracle substitution (all). Uses the NLI cache; GPU only for new pairs.
+base: experiments_base.yaml
+run_name: analysis
+
+errors:
+  candidates_run: hybrid     # first-stage candidates = hybrid top 50 (the rerank pool)
+  candidates_k: 50
+  n_sample: 50
+  annotation_flag_prob: 0.9  # a non-annotated sentence deciding the right label this confidently is flagged

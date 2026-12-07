@@ -1,0 +1,29 @@
+# Phase 4: settings shared by ablations.yaml and errors.yaml (src/experiments/engine.py).
+seed: 42
+test_subset: full
+
+paths:
+  outputs_dir: outputs
+  search_dirs: [data, outputs, /kaggle/input]
+
+pipeline:
+  # Phase 3 tuned theta_e / theta_c landed on the grid edge (0.95), so the grid is extended to 0.99.
+  threshold_grid: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.97, 0.99]
+  tau_min: 0.3
+  tau_max: 0.9
+  tau_step: 0.05
+
+verifiers:
+  deberta: {kind: nli, model: cross-encoder/nli-deberta-v3-base, label: DeBERTa-v3-base NLI, max_length: 512, batch_size: 64}
+  roberta: {kind: nli, model: roberta-large-mnli, label: RoBERTa-large-MNLI, max_length: 512, batch_size: 32}
+  llm: {kind: llm, model: Qwen/Qwen2.5-1.5B-Instruct, label: Qwen2.5-1.5B-Instruct (zero-shot), max_length: 1024, batch_size: 8}
+
+rerank:                      # used to rebuild the reranked hybrid run for each fine-tuning seed
+  model: cross-encoder/ms-marco-MiniLM-L-6-v2
+  top_n: 50
+  batch_size: 256
+  max_length: 256
+  fp16: true
+
+ablation:
+  test_split: test_5k        # class-balanced 5,000 dev claims; validation = the 2,000-claim val split

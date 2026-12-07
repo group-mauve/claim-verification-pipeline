@@ -95,6 +95,46 @@ def score_predictions(preds: list[dict], claims: list[dict], log) -> dict:
     return out
 
 
+# --------------------------------------------------------------------------- shared decision + scoring
+def decide(agg_val: dict, gold_val: np.ndarray, agg_test: dict, calibration: bool, grid: list[float], taus) -> tuple:
+    """Fit everything on validation, label the test claims. Returns (labels, confidence, params).
+
+    Without calibration: aggregation thresholds only; confidence = P[label].
+    With calibration: thresholds, temperature T and abstention tau (src/verify/calibrate.py); confidence =
+    P_T[final label], so an abstained claim reports its calibrated NEI probability.
+    """
+    if calibration:
+        params = calibrate(agg_val, gold_val, grid, taus)
+        P_T = softmax(claim_logits(agg_test["P"]) / params["T"])
+        raw = rule_labels(agg_test["max_pe"], agg_test["max_pc"], params["theta_e"], params["theta_c"])
+        labels = abstain(raw, confidence(P_T, raw), params["tau"])
+        return labels, confidence(P_T, labels), params
+    te, tc, _ = tune_thresholds(agg_val["max_pe"], agg_val["max_pc"], gold_val, grid)
+    labels = rule_labels(agg_test["max_pe"], agg_test["max_pc"], te, tc)
+    return labels, confidence(agg_test["P"], labels), {"theta_e": te, "theta_c": tc, "T": 1.0, "tau": None}
+
+
+def predictions(claims: list[dict], labels: np.ndarray, evid: dict) -> list[dict]:
+    """Official FEVER prediction format; the scorer reads the first 5 evidence sentences."""
+    return [{"id": c["id"], "predicted_label": LABEL_OF[l], "predicted_evidence": [[p, int(s)] for p, s in evid.get(c["id"], [])[:5]]}
+            for c, l in zip(claims, labels)]
+
+
+def end_to_end_metrics(preds: list[dict], labels: np.ndarray, conf: np.ndarray, claims: list[dict], log) -> dict:
+    """Label accuracy, macro-F1, FEVER score (official scorer when available), supporting-fact P/R/F1, ECE."""
+    gold = gold_indices(claims)
+    scores = score_predictions(preds, claims, log)
+    sf = mean_supporting_fact_prf(([tuple(e) for e in p["predicted_evidence"]], {x for g in evidence_sets(c) for x in g})
+                                  for p, c in zip(preds, claims) if evidence_sets(c))
+    return {
+        "label_accuracy": scores["label_accuracy"], "macro_f1": macro_f1_idx(gold, labels), "fever_score": scores["fever_score"],
+        "sf_f1": sf.get("sf_f1", float("nan")), "sf_precision": sf.get("sf_precision"), "sf_recall": sf.get("sf_recall"),
+        "ece": expected_calibration_error(conf.tolist(), (labels == gold).tolist()),
+        "predicted_label_counts": {LABEL_OF[i]: int((labels == i).sum()) for i in range(3)},
+        "scorer": scores["scorer"], **{k: v for k, v in scores.items() if k.startswith("official_")},
+    }
+
+
 # --------------------------------------------------------------------------- one pipeline
 def run_pipeline(cfg: dict, shared: dict | None = None) -> dict:
     """Run one configured pipeline end to end; `shared` caches corpus, claims and NLI caches across rows."""
@@ -122,19 +162,8 @@ def run_pipeline(cfg: dict, shared: dict | None = None) -> dict:
         gold[sp] = gold_indices(claims[sp])
     log.info(f"Pipeline '{pc['name']}': evidence {desc}, NLI {nc['model']}, calibration {pc['calibration']}")
 
-    grid = pc["threshold_grid"]
-    if pc["calibration"]:
-        taus = np.round(np.arange(pc["tau_min"], pc["tau_max"] + 1e-9, pc["tau_step"]), 3)
-        params = calibrate(agg["val"], gold["val"], grid, taus)
-        raw = rule_labels(agg["test"]["max_pe"], agg["test"]["max_pc"], params["theta_e"], params["theta_c"])
-        conf = confidence(softmax(claim_logits(agg["test"]["P"]) / params["T"]), raw)
-        labels = abstain(raw, conf, params["tau"])
-        conf = np.where(labels != raw, confidence(softmax(claim_logits(agg["test"]["P"]) / params["T"]), labels), conf)
-    else:
-        te, tc, _ = tune_thresholds(agg["val"]["max_pe"], agg["val"]["max_pc"], gold["val"], grid)
-        params = {"theta_e": te, "theta_c": tc, "T": 1.0, "tau": None}
-        labels = rule_labels(agg["test"]["max_pe"], agg["test"]["max_pc"], te, tc)
-        conf = confidence(agg["test"]["P"], labels)
+    taus = np.round(np.arange(pc["tau_min"], pc["tau_max"] + 1e-9, pc["tau_step"]), 3)
+    labels, conf, params = decide(agg["val"], gold["val"], agg["test"], pc["calibration"], pc["threshold_grid"], taus)
 
     # Optional for chains: answer NEI when the chain found no confident hop 2. Kept only if it helps on validation.
     if missing["test"] and pc.get("missing_link_nei") == "tune":
@@ -150,21 +179,10 @@ def run_pipeline(cfg: dict, shared: dict | None = None) -> dict:
             conf = np.where(ml, agg["test"]["P"][:, 2], conf)
 
     test = claims["test"]
-    preds = [{"id": c["id"], "predicted_label": LABEL_OF[l], "predicted_evidence": [[p, int(s)] for p, s in evid["test"].get(c["id"], [])[:5]]}
-             for c, l in zip(test, labels)]
+    preds = predictions(test, labels, evid["test"])
     write_jsonl(preds, run_dir / "predictions_test.jsonl")
-    scores = score_predictions(preds, test, log)
-    sf = mean_supporting_fact_prf(([tuple(e) for e in p["predicted_evidence"]], {x for g in evidence_sets(c) for x in g})
-                                  for p, c in zip(preds, test) if evidence_sets(c))
-    correct = (labels == gold["test"]).tolist()
-    row = {
-        "name": pc["name"], "evidence": desc, "nli_model": nc["model"], "test_split": test_split_name(cfg), "n_claims": len(test), "n_val": len(claims["val"]),
-        "label_accuracy": scores["label_accuracy"], "macro_f1": macro_f1_idx(gold["test"], labels),
-        "fever_score": scores["fever_score"], "sf_f1": sf.get("sf_f1", float("nan")), "sf_precision": sf.get("sf_precision"),
-        "sf_recall": sf.get("sf_recall"), "ece": expected_calibration_error(conf.tolist(), correct),
-        "predicted_label_counts": {LABEL_OF[i]: int((labels == i).sum()) for i in range(3)}, "params": params,
-        "scorer": scores["scorer"], **{k: v for k, v in scores.items() if k.startswith("official_")},
-    }
+    row = {"name": pc["name"], "evidence": desc, "nli_model": nc["model"], "test_split": test_split_name(cfg),
+           "n_claims": len(test), "n_val": len(claims["val"]), **end_to_end_metrics(preds, labels, conf, test, log), "params": params}
     save_json(row, run_dir / "metrics.json")
     log.info(f"{pc['name']}: label accuracy {row['label_accuracy']:.4f} | macro-F1 {row['macro_f1']:.4f} | FEVER score "
              f"{row['fever_score']:.4f} | sf-F1 {row['sf_f1']:.4f} | ECE {row['ece']:.4f} | predicted {row['predicted_label_counts']}")

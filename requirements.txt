@@ -12,3 +12,4 @@ pytest
 # Phase 2 (installed by the notebooks):
 #   pyserini (+ Java 21), rank_bm25, faiss-cpu, sentence-transformers, transformers, torch
 # Phase 3 (installed by notebooks 04-06): datasets, spacy + en_core_web_sm, matplotlib, sentencepiece, six (official scorer)
+# Phase 4 (notebook 07): nothing new beyond Phases 2-3 (transformers, datasets, sentencepiece, faiss-cpu)

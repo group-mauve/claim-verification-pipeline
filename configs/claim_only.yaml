@@ -1,0 +1,23 @@
+# Prompt 15: claim-only baseline, a bias check (owner M4). Needs a GPU for the transformer.
+run_name: claim_only
+seed: 42
+test_subset: full
+
+paths:
+  outputs_dir: outputs
+  search_dirs: [data, outputs, /kaggle/input]
+
+claim_only:
+  model: microsoft/deberta-v3-base
+  max_length: 64             # claims are short
+  batch_size: 32
+  learning_rate: 2.0e-5
+  epochs: 1
+  warmup_ratio: 0.1
+  fp16: true
+  min_word_count: 20         # REFUTES word list: words in at least this many train claims
+  n_words: 10
+  tfidf_min_df: 2            # TF-IDF keeps 1-2 grams seen in at least this many train claims
+  system_rows:               # full-system predictions to compare with (outputs of notebook 06), first found is used
+    - pipeline/calibration_nei_when_unsure
+    - pipeline/hybrid_nli

@@ -61,7 +61,7 @@ def find_output(cfg: dict, run_name: str, filename: str) -> Path | None:
     local = resolve(cfg["paths"]["outputs_dir"]) / run_name / filename
     if local.exists():
         return local
-    tail = (run_name, *Path(filename).parts)
+    tail = (*Path(run_name).parts, *Path(filename).parts)  # run_name may be nested, e.g. pipeline/hybrid_nli
     for d in cfg["paths"]["search_dirs"]:
         root = resolve(d)
         if root.exists():

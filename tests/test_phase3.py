@@ -136,7 +136,8 @@ def test_resolve_run_auto(tmp_path):
 
 
 # ----------------------------------------------------------------- end to end: Prompts 8 -> 14
-def test_phase3_end_to_end(tiny, monkeypatch):
+def run_phase3(tiny, monkeypatch):
+    """Runs Prompts 8 -> 14 on the tiny corpus with fake models; Phase 4 tests build on its outputs."""
     from src import pipeline as PL
     from src.retrieval import dense as D
     from src.retrieval import finetune as F
@@ -256,3 +257,8 @@ def test_phase3_end_to_end(tiny, monkeypatch):
     assert gold_row["sf_f1"] > 0.99 and gold_row["fever_score"] <= gold_row["label_accuracy"]
     preds = [json.loads(l) for l in open(out / "pipeline" / "bm25_nli" / "predictions_test.jsonl")]
     assert len(preds) == 15 and set(preds[0]) == {"id", "predicted_label", "predicted_evidence"}
+    return root, write_cfg, ft_cfg
+
+
+def test_phase3_end_to_end(tiny, monkeypatch):
+    run_phase3(tiny, monkeypatch)

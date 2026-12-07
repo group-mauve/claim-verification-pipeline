@@ -1,0 +1,21 @@
+# Prompt 16: ablations, one factor at a time from the best configuration (all; M1 runs it). Needs a GPU.
+base: experiments_base.yaml
+run_name: ablations
+
+ablation:
+  select_verifiers: [deberta, roberta]   # best verifier x aggregation chosen among these on validation
+  retrievers:
+    bm25: BM25
+    dense_offshelf: Dense off the shelf
+    dense_ft: Dense fine-tuned
+    hybrid: Hybrid RRF
+    rerank: Hybrid RRF + rerank
+  top_k: [5, 10, 20, 50]
+  topk_subset: 1000          # balanced claims for the Top-K rows (K = 50 means 50 verifier calls per claim)
+  latency_claims: 50         # claims timed for the verifier ms per claim
+  llm_verifier: llm          # set to null to skip the LLM rows
+  llm_claims: 300
+  seed_runs:                 # fine-tuning seed -> dense run name (Prompt 8 with --seed)
+    42: dense_ft
+    43: dense_ft_seed43
+    44: dense_ft_seed44

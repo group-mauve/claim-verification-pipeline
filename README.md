@@ -10,8 +10,8 @@ each evidence sentence it used. Data: FEVER 1.0 and HotpotQA (distractor dev). R
 |---|---|---|
 | 1 · Data and evaluation harness (M1) | 1–4 | done on Kaggle: all counts verified, corpus 50,000 pages / 308,328 sentences, 100% S/R evidence coverage |
 | 2 · Baselines (M1, M2) | 5–7 | done on Kaggle (results below) |
-| 3 · Pipeline v1 (M2, M3, M4; M1 integrates) | 8–14 | code written; tests pass locally (models replaced by fakes); **not yet run on Kaggle** |
-| 4 · Improvements, ablations, errors | 15–18 | not started |
+| 3 · Pipeline v1 (M2, M3, M4; M1 integrates) | 8–14 | done on Kaggle (results below) |
+| 4 · Improvements, ablations, errors | 15–18 | code for 15–17 written; tests pass locally (models replaced by fakes); **not yet run on Kaggle** |
 | 5 · Demo, report, viva | 19–21 | not started |
 
 ## Repository layout
@@ -36,6 +36,11 @@ src/verify/evidence.py     evidence sources, NLI logit cache, aggregation rule, 
 src/verify/nli.py          Prompt 12: NLI verifier, model comparison, concatenated premise, oracle
 src/verify/calibrate.py    Prompt 13: temperature scaling, ECE, reliability diagram, NEI when unsure
 src/pipeline.py            Prompt 14: end-to-end pipelines, official FEVER scorer, results table
+src/verify/llm.py          optional zero-shot LLM verifier (letter scores A/B/C), same interface as the NLI scorer
+src/experiments/claim_only.py Prompt 15: claim-only baseline (bias check), REFUTES words, agreement with the system
+src/experiments/engine.py  evaluates one pipeline setting from cached outputs (used by Prompts 16 and 17)
+src/experiments/ablations.py Prompt 16: best config on validation, one factor at a time, 3-seed noise
+src/analysis/errors.py     Prompt 17: error analysis by oracle substitution, annotation-gap flags
 src/eval/metrics.py        Prompt 4: Recall@K, MRR, nDCG@K, supporting-fact P/R/F1,
                            accuracy, macro-F1, ECE, FEVER score
 tests/                     pytest unit tests (slide examples, official-scorer comparison, data helpers)
@@ -45,6 +50,7 @@ notebooks/03_dense.ipynb   Prompts 6-7 on a GPU session
 notebooks/04_finetune_hybrid.ipynb  Prompts 8-10 (GPU)
 notebooks/05_chain.ipynb   Prompt 11 (GPU)
 notebooks/06_verify_pipeline.ipynb  Prompts 12-14 (GPU)
+notebooks/07_ablations_errors.ipynb Prompts 15-17 (GPU)
 configs/pipeline_*.yaml    one file per pipeline row; pipeline_base.yaml lists the table rows
 data/README.md             data sources, file layout, Kaggle Dataset upload steps
 outputs/<run_name>/<step>/ run.log, config_used.yaml, metrics.json for every script run
@@ -132,6 +138,62 @@ Design points to explain in the viva:
 - **NLI cache.** Logits are stored per (claim, sentence) in `outputs/nli_cache/<model>.parquet`; every pipeline
   that shows the same sentence to the same claim reuses them.
 
+### Phase 3 results (Kaggle)
+
+Retrieval, test = all 19,998 shared-task dev claims (metrics over the 13,332 SUPPORTS/REFUTES claims):
+
+| Retriever | Sentence R@10 | Sentence MRR |
+|---|---|---|
+| MiniLM fine-tuned (val R@10 0.8351 → 0.8700) | 0.8835 | 0.7421 |
+| Hybrid RRF (BM25 + fine-tuned MiniLM) | 0.9080 | 0.8392 |
+| Weighted fusion (alpha 0.6, tuned on val) | 0.9190 | 0.8545 |
+| Hybrid RRF + cross-encoder rerank (kept: val MRR gain 0.0252 vs seed noise 0.0003) | 0.9228 | 0.8810 |
+
+Two-hop chain: on the 1,741 test claims whose evidence needs two pages, supporting-fact recall 0.5084 (1 hop) vs
+0.5069 (2 hops); on HotpotQA (6,905 questions) supporting-fact F1 0.4218 → 0.4543.
+
+Verifier and end-to-end pipelines:
+
+| Setting | Label accuracy | Macro-F1 | FEVER score |
+|---|---|---|---|
+| DeBERTa-v3 NLI, gold evidence | 0.7529 | 0.7423 | 0.7520 |
+| DeBERTa-v3 NLI, retrieved evidence, per sentence | 0.5615 | 0.5250 | |
+| DeBERTa-v3 NLI, retrieved evidence, concatenated premise | 0.6521 | 0.6354 | |
+| RoBERTa-large-MNLI, retrieved evidence (5k subset) | 0.6482 | 0.6398 | |
+| BM25 + NLI | | | 0.4398 |
+| Hybrid (rerank) + NLI | | | 0.5186 |
+| + 2-hop chain | | | 0.5171 |
+| + calibration / NEI when unsure (T = 5.45; test ECE 0.3247 → 0.0669) | | | 0.5137 |
+
+The weakest stage is the per-sentence verifier (it over-predicts REFUTES); the concatenated premise and RoBERTa do
+better, which is why Phase 4 chooses the verifier and aggregation on validation.
+
+## Running Phase 4
+
+| Notebook | Session | Inputs | Produces |
+|---|---|---|---|
+| `07_ablations_errors.ipynb` | GPU T4 | `fever-corpus-v1`, outputs of 02, 03, 04, 05 and 06 | `outputs/claim_only/`, `outputs/ablations/`, `outputs/analysis/`, `outputs/tables/ablations.{csv,md}`, `outputs/tables/errors.md` |
+
+The same steps from a shell, in order (after Phase 3):
+```
+python -m src.experiments.claim_only --config configs/claim_only.yaml       # Prompt 15
+python -m src.retrieval.finetune     --config configs/finetune.yaml --seed 44  # third seed for the noise rows
+python -m src.experiments.ablations  --config configs/ablations.yaml        # Prompt 16 (--skip-llm to drop the LLM rows)
+python -m src.analysis.errors        --config configs/errors.yaml           # Prompt 17 (needs Prompt 16's best_config.json)
+```
+
+Design points to explain in the viva:
+- **Best configuration on validation.** Verifier x aggregation = the pair with the best validation macro-F1 among
+  {DeBERTa, RoBERTa-MNLI} x {per sentence, concatenated}; 1 or 2 hops by validation FEVER score; calibration on.
+  Every ablation row then changes one factor from that configuration.
+- **Ablation test set.** The class-balanced 5k subset; the Top-K rows use a balanced 1,000-claim subset because
+  K = 50 means 50 verifier calls per claim, and the LLM rows use 300 claims.
+- **Real differences.** The best configuration is rebuilt from dense models fine-tuned with seeds 42, 43, 44 (fusion
+  and rerank recomputed); a gap counts as real only if it is larger than twice the standard deviation over seeds.
+- **Oracle substitution.** Each wrong prediction is blamed on the first stage whose correct input fixes it. The
+  verifier is re-run on the annotated evidence with the same fitted thresholds, T and tau: if it is then right, the
+  error is on the retrieval side (retriever, fusion / rerank, or the hop-2 link of the chain); if not, the verifier.
+
 ## NLI checkpoints and FEVER leakage (Prompt 12)
 
 | Checkpoint | Fine-tuned on (model card) | Trained on FEVER? |
@@ -152,8 +214,10 @@ such as `ynie/roberta-large-snli_mnli_fever_anli` were trained on FEVER-NLI and 
 - Corpus: 50,000 pages (9,197 evidence + 40,803 BM25 decoy + 0 random), 308,328 sentences; `corpus/corpus_stats.json`.
 - Model checkpoints: `sentence-transformers/all-MiniLM-L6-v2`, `facebook/dpr-ctx_encoder-single-nq-base`,
   `facebook/dpr-question_encoder-single-nq-base` (Phase 2); `cross-encoder/ms-marco-MiniLM-L-6-v2`,
-  `cross-encoder/nli-deberta-v3-base`, `roberta-large-mnli`, spaCy `en_core_web_sm` (Phase 3).
-- Fine-tuning: 1 epoch, batch 128, learning rate 2e-5, 10% warmup, fp16, max 128 tokens, seed 42 (and 43 for noise).
+  `cross-encoder/nli-deberta-v3-base`, `roberta-large-mnli`, spaCy `en_core_web_sm` (Phase 3);
+  `microsoft/deberta-v3-base` (claim-only baseline), `Qwen/Qwen2.5-1.5B-Instruct` (optional LLM verifier) (Phase 4).
+- Fine-tuning: 1 epoch, batch 128, learning rate 2e-5, 10% warmup, fp16, max 128 tokens, seed 42 (43 and 44 for noise).
+- Claim-only transformer: 1 epoch, batch 32, learning rate 2e-5, 10% warmup, max 64 tokens, seed 42.
 
 ## Design choice to explain in the viva
 
