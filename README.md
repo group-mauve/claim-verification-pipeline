@@ -12,7 +12,7 @@ each evidence sentence it used. Data: FEVER 1.0 and HotpotQA (distractor dev). R
 | 2 · Baselines (M1, M2) | 5–7 | done on Kaggle (results below) |
 | 3 · Pipeline v1 (M2, M3, M4; M1 integrates) | 8–14 | done on Kaggle (results below) |
 | 4 · Improvements, ablations, errors | 15–18 | done: 15–17 on Kaggle (results below), 18 drafted in `docs/contributions.md` |
-| 5 · Demo, report, viva | 19–21 | not started |
+| 5 · Demo, report, viva | 19–21 | 19: demo code written, tests pass locally; **cache not yet built on Kaggle** (notebook 08) |
 
 ## Repository layout
 
@@ -41,6 +41,7 @@ src/experiments/claim_only.py Prompt 15: claim-only baseline (bias check), REFUT
 src/experiments/engine.py  evaluates one pipeline setting from cached outputs (used by Prompts 16 and 17)
 src/experiments/ablations.py Prompt 16: best config on validation, one factor at a time, 3-seed noise
 src/analysis/errors.py     Prompt 17: error analysis by oracle substitution, annotation-gap flags
+src/demo.py                Prompt 19: demo cache, live pipeline for a new claim, step-by-step views
 src/eval/metrics.py        Prompt 4: Recall@K, MRR, nDCG@K, supporting-fact P/R/F1,
                            accuracy, macro-F1, ECE, FEVER score
 tests/                     pytest unit tests (slide examples, official-scorer comparison, data helpers)
@@ -51,6 +52,8 @@ notebooks/04_finetune_hybrid.ipynb  Prompts 8-10 (GPU)
 notebooks/05_chain.ipynb   Prompt 11 (GPU)
 notebooks/06_verify_pipeline.ipynb  Prompts 12-14 (GPU)
 notebooks/07_ablations_errors.ipynb Prompts 15-17 (GPU)
+notebooks/08_demo_cache.ipynb  Prompt 19: builds the demo cache, live check, try your own claim (GPU)
+notebooks/demo.ipynb       Prompt 19: the demo, offline from the cache (no GPU, no Internet)
 configs/pipeline_*.yaml    one file per pipeline row; pipeline_base.yaml lists the table rows
 data/README.md             data sources, file layout, Kaggle Dataset upload steps
 docs/contributions.md      Prompt 18: individual contribution summaries (M1-M4)
@@ -227,6 +230,23 @@ claims (TF-IDF 0.5077 / 0.4931, majority 0.3333 / 0.1667). On the 5k subset: cla
 best configuration 0.6919 (+0.0645). The system gives the claim-only label on 60.9% of claims and is right on
 52.3% of the claims the claim-only model gets wrong. Words most associated with REFUTES: exclusively, incapable,
 avoided, refuses, anyone, refused, only.
+
+## Running Phase 5 (demo)
+
+| Notebook | Session | Inputs | Produces |
+|---|---|---|---|
+| `08_demo_cache.ipynb` | GPU T4, Internet on | `fever-corpus-v1`, outputs of 02, 04, 05 and 07 | `outputs/demo/cache.json` (5 claims, every step), live check |
+| `demo.ipynb` | CPU, Internet off | output of 08 | the demo: 4 steps per claim, each under 5 seconds |
+
+```
+python -m src.demo --config configs/demo.yaml --live-check   # cache + live pipeline on the same claims
+```
+The cache is built from the saved outputs of the best configuration (runs, chains, NLI cache, fitted thresholds,
+T and tau); every recomputed verdict is checked against the saved prediction. The five claims are picked
+automatically (seed 42): a SUPPORTS, a REFUTES and a NOT ENOUGH INFO claim the system gets right, a claim whose
+annotated evidence is found by hop 2, and a verifier failure from the error-analysis sample with its diagnosis.
+To choose claims by hand, set their ids in `configs/demo.yaml` (`demo.claim_ids`). To demo locally without
+Kaggle, copy the cache to `docs/demo_cache.json`.
 
 ## NLI checkpoints and FEVER leakage (Prompt 12)
 

@@ -167,3 +167,29 @@ def test_phase4_end_to_end(tiny, monkeypatch):
     assert all(c["n"] == 15 for c in cm["comparison"])  # tiny test_5k = test_full, so both share one table
     assert {"Majority class", "TF-IDF + logistic regression"} <= set(cm["results"])
     assert "Full system" in (out / "claim_only" / "table.md").read_text(encoding="utf-8")
+
+    # ---- Prompt 19: demo cache from the outputs above, live pipeline with fake models, rendering under 5 s
+    from src import demo as DM
+    from src.verify import evidence as EV
+
+    monkeypatch.setattr(EV, "NLIScorer", FakeNLIScorer)
+    monkeypatch.setattr(DM, "cross_encoder_scorer_for", lambda cfg: (lambda a, b: np.array([overlap(x, y) for x, y in zip(a, b)]), "cpu"))
+    dm = load_config("configs/demo.yaml")
+    dm["verifiers"], dm["pipeline"] = ab["verifiers"], ab["pipeline"]
+    dm["live"].update(dense_model=str(root / "models" / "minilm_ft"), fp16=False, top_k=20, rerank_top_n=10)
+    dm.pop("paths")
+    assert DM.main(["--config", write_cfg("dm", dm), "--live-check"]) == 0
+    cache = json.loads((out / "demo" / "cache.json").read_text(encoding="utf-8"))
+    kinds = [e["kind"] for e in cache["entries"]]
+    assert "known failure" in kinds and len(kinds) >= 2
+    saved = {json.loads(l)["id"]: json.loads(l)["predicted_label"] for l in open(out / "ablations" / "predictions_best_test.jsonl")}
+    for e in cache["entries"]:
+        assert e["verdict"]["label"] == saved[e["id"]]          # recomputed verdict = the saved prediction
+        assert len(e["bm25"]) <= 5 and len(e["nli"]["rows"]) >= 1
+        shown = []
+        took = DM.show(e, display=shown.append)
+        assert set(took) == {"retrieval", "chain", "verifier", "verdict"} and "Step 4" in shown[-1]
+    failure = next(e for e in cache["entries"] if e["kind"] == "known failure")
+    assert failure["diagnosis"] and "Stage blamed" in failure["diagnosis"]
+    assert len(cache["live_check"]) == len(cache["entries"]) and all("timings_s" in r for r in cache["live_check"])
+    assert DM.find_cache(root) == out / "demo" / "cache.json"

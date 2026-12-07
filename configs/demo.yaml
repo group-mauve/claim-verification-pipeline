@@ -1,0 +1,32 @@
+# Prompt 19 (M3): demo cache (python -m src.demo) and the optional live pipeline. Needs the outputs of
+# notebooks 02 (BM25 run), 04 (dense run, model, embeddings, rerank decision), 05 (chains) and 07 (ablations,
+# error analysis, NLI cache).
+base: experiments_base.yaml
+run_name: demo
+
+demo:
+  test_split: test_5k          # the split of the ablation table and the error analysis
+  max_words: 12                # demo claims are short enough to read on a slide
+  failure_stage: verifier      # the known failure is taken from the error-analysis sample, at this stage
+  claim_ids:                   # set an id to choose a claim by hand; null = picked automatically (seed 42)
+    SUPPORTS: null
+    REFUTES: null
+    NOT ENOUGH INFO: null
+    two-hop: null
+    known failure: null
+
+live:                          # same settings as Prompts 5, 8-11
+  bm25_k1: 0.6                 # tuned on validation (Prompt 5); BM25 is re-implemented with scipy for the live demo
+  bm25_b: 0.4
+  dense_model: models/minilm_ft
+  dense_run: dense_ft
+  fp16: true
+  top_k: 100                   # candidates per retriever before fusion (Prompt 9)
+  rrf_k: 60
+  rerank_top_n: 50
+  budget: 5
+  bridge_from: 3
+  max_bridges: 2
+  hop2_k: 2
+  search_k: 20
+  spacy_model: en_core_web_sm
