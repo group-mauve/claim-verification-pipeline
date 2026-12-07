@@ -82,6 +82,13 @@ def train_transformer(train: list[dict], tests: dict, cc: dict, seed: int, run_d
     tok = AutoTokenizer.from_pretrained(cc["model"])
     model = AutoModelForSequenceClassification.from_pretrained(
         cc["model"], num_labels=3, id2label=dict(enumerate(LABELS)), label2id={l: i for i, l in enumerate(LABELS)})
+    # Recent transformers versions may load the checkpoint in fp16; mixed-precision training needs fp32 weights
+    # (fp16 is used only for the computation), otherwise the gradient scaler fails with "unscale FP16 gradients".
+    model = model.float()
+    # The Trainer splits each batch over all visible GPUs (2 on a Kaggle T4 x2 session) with batch_size PER GPU,
+    # so the per-GPU size is divided to keep the total batch at batch_size.
+    n_gpu = max(1, torch.cuda.device_count())
+    per_device = max(1, cc["batch_size"] // n_gpu)
 
     def ds(claims, with_labels=True):
         d = {"text": [c["claim"] for c in claims]}
@@ -92,12 +99,13 @@ def train_transformer(train: list[dict], tests: dict, cc: dict, seed: int, run_d
 
     steps = math.ceil(len(train) / cc["batch_size"]) * cc["epochs"]
     args = TrainingArguments(
-        output_dir=str(run_dir / "checkpoints"), num_train_epochs=cc["epochs"], per_device_train_batch_size=cc["batch_size"],
+        output_dir=str(run_dir / "checkpoints"), num_train_epochs=cc["epochs"], per_device_train_batch_size=per_device,
         per_device_eval_batch_size=128, learning_rate=cc["learning_rate"], warmup_steps=int(cc["warmup_ratio"] * steps),
         lr_scheduler_type="linear", weight_decay=0.01, fp16=cc["fp16"] and torch.cuda.is_available(), seed=seed, data_seed=seed,
         save_strategy="no", logging_steps=100, report_to="none")
     trainer = Trainer(model=model, args=args, train_dataset=ds(train), data_collator=DataCollatorWithPadding(tok))
-    log.info(f"Fine-tuning {cc['model']} on {len(train):,} claims (claim text only), {steps} steps")
+    log.info(f"Fine-tuning {cc['model']} on {len(train):,} claims (claim text only), {steps} steps, "
+             f"batch {per_device * n_gpu} ({per_device} per GPU x {n_gpu} GPU), weights {next(model.parameters()).dtype}")
     trainer.train()
     losses = [h["loss"] for h in trainer.state.log_history if "loss" in h]
     if losses:
