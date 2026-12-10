@@ -182,7 +182,7 @@ The UNC-NLP figures come from the shared-task paper, and the KGAT, ProoFVer and 
 
 One difference works against us. Our verifiers were never trained on FEVER and only their thresholds were tuned, whereas BEVERS fine-tunes its verifier on FEVER.
 
-For retrieval, the FEVER baseline finds complete evidence in its 5 selected sentences for 44.22% of development claims. Our reranked hybrid does so for 90.56%. The corpus caveat matters most for this number.
+For retrieval, the FEVER baseline finds complete evidence in its 5 selected sentences for 44.22% of development claims. Our reranked hybrid does so for 90.56%, and BEVERS reports 94.41% recall at 5 sentences. We therefore fall short of BEVERS here too, although it searches all of Wikipedia.
 
 ### 7.2 HotpotQA
 
