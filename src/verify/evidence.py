@@ -194,6 +194,11 @@ def sentence_table(evid: dict, claims: list[dict], texts: dict, cache: NLICache)
     return df
 
 
+def joined_premise(keys: list, texts: dict) -> str:
+    """All evidence sentences of a claim as one premise: "title: sentence title: sentence ..."."""
+    return " ".join(doc_text(p, texts[(p, s)]) for p, s in keys if (p, s) in texts)
+
+
 def concat_table(evid: dict, claims: list[dict], texts: dict, cache: NLICache) -> pd.DataFrame:
     """Alternative: one premise per claim, all evidence sentences joined; one row per claim."""
     items, meta = [], []
@@ -201,7 +206,7 @@ def concat_table(evid: dict, claims: list[dict], texts: dict, cache: NLICache) -
         keys = [(p, s) for p, s in evid.get(c["id"], []) if (p, s) in texts]
         if not keys:
             continue
-        premise = " ".join(doc_text(p, texts[(p, s)]) for p, s in keys)
+        premise = joined_premise(keys, texts)
         tag = "CONCAT:" + hashlib.sha1(repr(keys).encode()).hexdigest()[:16]
         items.append((c["id"], tag, -1, premise, clean_text(c["claim"])))
         meta.append((c["id"], 1, tag, -1))

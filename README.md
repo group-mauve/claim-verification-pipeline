@@ -42,6 +42,8 @@ src/experiments/engine.py  evaluates one pipeline setting from cached outputs (u
 src/experiments/ablations.py Prompt 16: best config on validation, one factor at a time, 3-seed noise
 src/analysis/errors.py     Prompt 17: error analysis by oracle substitution, annotation-gap flags
 src/demo.py                Prompt 19: demo cache, live pipeline for a new claim, step-by-step views
+src/verify/finetune_nli.py improvement: RoBERTa verifier fine-tuned on FEVER with retrieved evidence
+src/experiments/improve.py improvement: before / after table on the same claims and evidence
 src/eval/metrics.py        Prompt 4: Recall@K, MRR, nDCG@K, supporting-fact P/R/F1,
                            accuracy, macro-F1, ECE, FEVER score
 tests/                     pytest unit tests (slide examples, official-scorer comparison, data helpers)
@@ -53,10 +55,12 @@ notebooks/05_chain.ipynb   Prompt 11 (GPU)
 notebooks/06_verify_pipeline.ipynb  Prompts 12-14 (GPU)
 notebooks/07_ablations_errors.ipynb Prompts 15-17 (GPU)
 notebooks/08_demo_cache.ipynb  Prompt 19: builds the demo cache, live check, try your own claim (GPU)
+notebooks/09_improve_verifier.ipynb  improvement: trains the verifier, before / after (GPU)
 notebooks/demo.ipynb       Prompt 19: the demo, offline from the cache (no GPU, no Internet)
 configs/pipeline_*.yaml    one file per pipeline row; pipeline_base.yaml lists the table rows
 data/README.md             data sources, file layout, Kaggle Dataset upload steps
 docs/contributions.md      Prompt 18: individual contribution summaries (M1-M4)
+docs/improvement_log.md    every change after the first complete version, with results before and after
 docs/report.md, report.docx  Prompt 20: project report (figures in docs/figures/)
 outputs/<run_name>/<step>/ run.log, config_used.yaml, metrics.json for every script run
 ```
@@ -257,6 +261,16 @@ Kaggle, copy the cache to `docs/demo_cache.json`.
   the highest probability; 753 NEI claims are right only because of the thresholds.
 - **Second hop:** in the 5k subset, no two-page claim has its annotated evidence completed by a hop-2 page that hop 1 missed. The two-hop demo
   claim is therefore one where hop 2 adds an annotated sentence without completing the evidence.
+
+## Improvement: verifier fine-tuned on FEVER
+
+`09_improve_verifier.ipynb` (GPU T4, Internet on; inputs: `fever-corpus-v1`, outputs of 02, 04, 05 and 07) writes
+`outputs/tables/improvements.md`. The rules and results are tracked in `docs/improvement_log.md`.
+```
+python -m src.verify.finetune_nli   --config configs/improve.yaml             # seed 42
+python -m src.verify.finetune_nli   --config configs/improve.yaml --seed 43   # second seed: noise estimate
+python -m src.experiments.improve   --config configs/improve.yaml             # before / after table
+```
 
 ## NLI checkpoints and FEVER leakage (Prompt 12)
 

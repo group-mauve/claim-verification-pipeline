@@ -1,0 +1,29 @@
+# Improvement after the first submission-ready version: verifier fine-tuned on FEVER (owner M4). Needs a GPU.
+# Used by src/verify/finetune_nli.py (training) and src/experiments/improve.py (before / after table).
+base: experiments_base.yaml
+run_name: improve
+
+chain:                       # the dense retriever used to find evidence for the train claims (as in chain.yaml)
+  dense_model: models/minilm_ft
+  dense_run: dense_ft
+
+finetune_nli:
+  base_model: roberta-large-mnli     # the verifier of the best configuration
+  output_model: models/roberta_fever_seed{seed}
+  k: 5                       # evidence sentences per claim, as at test time
+  dense_top_k: 100
+  max_length: 384            # tokens for 5 joined sentences + the claim
+  batch_size: 16
+  accumulation: 2            # 2 x 8 examples per update, so RoBERTa-large fits in one T4
+  learning_rate: 1.0e-5
+  epochs: 2                  # the epoch with the best validation macro-F1 is kept
+  warmup_ratio: 0.1
+  fp16: true
+
+improve:
+  seeds: [42, 43]            # 42 = main result; 43 only measures the training noise (skipped if not trained)
+  batch_size: 32
+  max_label_differences: 0.005   # "before" must reproduce notebook 07 (a few fp16 borderline labels may differ)
+
+ablation:
+  test_split: test_full      # all 19,998 dev claims; the 5k subset is cut out of the same predictions
