@@ -1,0 +1,1513 @@
+{
+  "threshold_effect": {
+    "n_claims": 5000,
+    "n_wrong_label": 1528,
+    "blocked": 414,
+    "saved": 753
+  },
+  "config": "chain top-5 | roberta rule | calibration on",
+  "best": {
+    "source": "chain",
+    "k": 5,
+    "verifier": "roberta",
+    "aggregation": "rule",
+    "calibration": true
+  },
+  "params": {
+    "theta_e": 0.85,
+    "theta_c": 0.99,
+    "T": 3.302874130469027,
+    "tau": 0.3
+  },
+  "chain_threshold": 0.8,
+  "test_split": "test_5k",
+  "nli_model": "roberta-large-mnli",
+  "entries": [
+    {
+      "id": 156656,
+      "kind": "SUPPORTS",
+      "claim": "Melilla shares a border with a country.",
+      "gold_label": "SUPPORTS",
+      "gold_evidence": [
+        {
+          "page": "Melilla",
+          "sent": 0,
+          "text": "Melilla -LRB- -LSB- məˈliːjə -RSB- ; -LSB- meˈliʎa -RSB- , -LSB- meˈliʝa -RSB- ; Mřič -LSB- , Maliliyyah -RRB- is a Spanish autonomous city located on the north coast of Africa , sharing a border with Morocco with an area of 12.3 km2 ."
+        }
+      ],
+      "bm25": [
+        {
+          "page": "Melilla",
+          "sent": 0,
+          "score": 13.6397,
+          "text": "Melilla -LRB- -LSB- məˈliːjə -RSB- ; -LSB- meˈliʎa -RSB- , -LSB- meˈliʝa -RSB- ; Mřič -LSB- , Maliliyyah -RRB- is a Spanish autonomous city located on the north coast of Africa , sharing a border with Morocco with an area of 12.3 km2 .",
+          "gold": true
+        },
+        {
+          "page": "Melilla_border_fence",
+          "sent": 5,
+          "score": 13.5019,
+          "text": "Melilla is an integral part of Spain , and therefore of the European Union ; its border and its equivalent in Ceuta are the only two land borders between the European Union and an African country .",
+          "gold": false
+        },
+        {
+          "page": "Melilla_border_fence",
+          "sent": 0,
+          "score": 12.3709,
+          "text": "The Melilla border fence forms part of the Morocco -- Spain border in the area of Melilla .",
+          "gold": false
+        },
+        {
+          "page": "Spain",
+          "sent": 2,
+          "score": 11.5694,
+          "text": "It is the only European country to have a border with an African country -LRB- Morocco -RRB- and its African territory accounts for nearly 5 % of its population , mostly in the Canary Islands but also in Ceuta and Melilla .",
+          "gold": false
+        },
+        {
+          "page": "Borders_of_Brazil",
+          "sent": 1,
+          "score": 10.9942,
+          "text": "The borders of Brazil are the international borders that Brazil shares with neighbouring countries .",
+          "gold": false
+        }
+      ],
+      "dense": [
+        {
+          "page": "Melilla",
+          "sent": 0,
+          "score": 0.7832,
+          "text": "Melilla -LRB- -LSB- məˈliːjə -RSB- ; -LSB- meˈliʎa -RSB- , -LSB- meˈliʝa -RSB- ; Mřič -LSB- , Maliliyyah -RRB- is a Spanish autonomous city located on the north coast of Africa , sharing a border with Morocco with an area of 12.3 km2 .",
+          "gold": true
+        },
+        {
+          "page": "Melilla",
+          "sent": 10,
+          "score": 0.7462,
+          "text": "Melilla is officially subject to a territorial claim along with the city of Ceuta .",
+          "gold": false
+        },
+        {
+          "page": "Melilla",
+          "sent": 1,
+          "score": 0.7214,
+          "text": "Melilla , along with Ceuta , is one of two permanently inhabited Spanish cities in mainland Africa .",
+          "gold": false
+        },
+        {
+          "page": "Melilla_border_fence",
+          "sent": 5,
+          "score": 0.7165,
+          "text": "Melilla is an integral part of Spain , and therefore of the European Union ; its border and its equivalent in Ceuta are the only two land borders between the European Union and an African country .",
+          "gold": false
+        },
+        {
+          "page": "Melilla_border_fence",
+          "sent": 1,
+          "score": 0.7053,
+          "text": "Constructed by Spain , its stated purpose is to stop illegal immigration and smuggling .",
+          "gold": false
+        }
+      ],
+      "hybrid_rerank": [
+        {
+          "page": "Melilla",
+          "sent": 0,
+          "score": 7.0547,
+          "text": "Melilla -LRB- -LSB- məˈliːjə -RSB- ; -LSB- meˈliʎa -RSB- , -LSB- meˈliʝa -RSB- ; Mřič -LSB- , Maliliyyah -RRB- is a Spanish autonomous city located on the north coast of Africa , sharing a border with Morocco with an area of 12.3 km2 .",
+          "gold": true
+        },
+        {
+          "page": "Melilla_border_fence",
+          "sent": 5,
+          "score": 6.457,
+          "text": "Melilla is an integral part of Spain , and therefore of the European Union ; its border and its equivalent in Ceuta are the only two land borders between the European Union and an African country .",
+          "gold": false
+        },
+        {
+          "page": "Melilla_border_fence",
+          "sent": 0,
+          "score": 5.0352,
+          "text": "The Melilla border fence forms part of the Morocco -- Spain border in the area of Melilla .",
+          "gold": false
+        },
+        {
+          "page": "Spain",
+          "sent": 2,
+          "score": 4.8477,
+          "text": "It is the only European country to have a border with an African country -LRB- Morocco -RRB- and its African territory accounts for nearly 5 % of its population , mostly in the Canary Islands but also in Ceuta and Melilla .",
+          "gold": false
+        },
+        {
+          "page": "Melilla_border_fence",
+          "sent": 2,
+          "score": 4.1641,
+          "text": "Morocco has objected to the construction of the barrier since it does not recognise Spanish sovereignty in Melilla .",
+          "gold": false
+        }
+      ],
+      "chain": {
+        "threshold": 0.8,
+        "missing_link": true,
+        "bridges": [
+          {
+            "entity": "Spain",
+            "source": "link"
+          },
+          {
+            "entity": "Africa",
+            "source": "link"
+          }
+        ],
+        "items": [
+          {
+            "hop": 1,
+            "page_id": "Melilla",
+            "sent_id": 0,
+            "text": "Melilla -LRB- -LSB- məˈliːjə -RSB- ; -LSB- meˈliʎa -RSB- , -LSB- meˈliʝa -RSB- ; Mřič -LSB- , Maliliyyah -RRB- is a Spanish autonomous city located on the north coast of Africa , sharing a border with Morocco with an area of 12.3 km2 .",
+            "score": 7.054688,
+            "bridge": null,
+            "gold": true
+          },
+          {
+            "hop": 1,
+            "page_id": "Melilla_border_fence",
+            "sent_id": 5,
+            "text": "Melilla is an integral part of Spain , and therefore of the European Union ; its border and its equivalent in Ceuta are the only two land borders between the European Union and an African country .",
+            "score": 6.457031,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Melilla_border_fence",
+            "sent_id": 0,
+            "text": "The Melilla border fence forms part of the Morocco -- Spain border in the area of Melilla .",
+            "score": 5.035156,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Spain",
+            "sent_id": 2,
+            "text": "It is the only European country to have a border with an African country -LRB- Morocco -RRB- and its African territory accounts for nearly 5 % of its population , mostly in the Canary Islands but also in Ceuta and Melilla .",
+            "score": 4.847656,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Melilla_border_fence",
+            "sent_id": 2,
+            "text": "Morocco has objected to the construction of the barrier since it does not recognise Spanish sovereignty in Melilla .",
+            "score": 4.164062,
+            "bridge": null,
+            "gold": false
+          }
+        ]
+      },
+      "nli": {
+        "model": "roberta-large-mnli",
+        "evidence_source": "chain",
+        "rows": [
+          {
+            "page": "Melilla",
+            "sent": 0,
+            "p_e": 0.9881,
+            "p_c": 0.0026,
+            "p_n": 0.0094,
+            "gold": true
+          },
+          {
+            "page": "Melilla_border_fence",
+            "sent": 5,
+            "p_e": 0.9538,
+            "p_c": 0.0115,
+            "p_n": 0.0347,
+            "gold": false
+          },
+          {
+            "page": "Melilla_border_fence",
+            "sent": 0,
+            "p_e": 0.9632,
+            "p_c": 0.0021,
+            "p_n": 0.0347,
+            "gold": false
+          },
+          {
+            "page": "Spain",
+            "sent": 2,
+            "p_e": 0.9574,
+            "p_c": 0.0155,
+            "p_n": 0.0272,
+            "gold": false
+          },
+          {
+            "page": "Melilla_border_fence",
+            "sent": 2,
+            "p_e": 0.8995,
+            "p_c": 0.0067,
+            "p_n": 0.0938,
+            "gold": false
+          }
+        ]
+      },
+      "verdict": {
+        "label": "SUPPORTS",
+        "raw_label": "SUPPORTS",
+        "abstained": false,
+        "raw_confidence": 0.6542,
+        "confidence": 0.6542,
+        "P": [
+          0.9754,
+          0.0153,
+          0.0093
+        ],
+        "P_calibrated": [
+          0.6542,
+          0.186,
+          0.1598
+        ],
+        "max_pe": 0.9881,
+        "max_pc": 0.0155,
+        "theta_e": 0.85,
+        "theta_c": 0.99,
+        "T": 3.3029,
+        "tau": 0.3,
+        "evidence": [
+          [
+            "Melilla",
+            0
+          ],
+          [
+            "Melilla_border_fence",
+            5
+          ],
+          [
+            "Melilla_border_fence",
+            0
+          ],
+          [
+            "Spain",
+            2
+          ],
+          [
+            "Melilla_border_fence",
+            2
+          ]
+        ],
+        "fever_correct": true
+      },
+      "diagnosis": null,
+      "saved_prediction": "SUPPORTS",
+      "grounded": true,
+      "hop2_role": null
+    },
+    {
+      "id": 135338,
+      "kind": "REFUTES",
+      "claim": "Exercise raises resting heart rate in the long term.",
+      "gold_label": "REFUTES",
+      "gold_evidence": [
+        {
+          "page": "Heart",
+          "sent": 19,
+          "text": "Exercise temporarily increases the rate , but lowers resting heart rate in the long term , and is good for heart health ."
+        }
+      ],
+      "bm25": [
+        {
+          "page": "Heart",
+          "sent": 19,
+          "score": 23.4469,
+          "text": "Exercise temporarily increases the rate , but lowers resting heart rate in the long term , and is good for heart health .",
+          "gold": true
+        },
+        {
+          "page": "Tachycardia",
+          "sent": 2,
+          "score": 16.9632,
+          "text": "Heart rates above the resting rate may be normal -LRB- such as with exercise -RRB- or abnormal -LRB- such as with electrical problems within the heart -RRB- .",
+          "gold": false
+        },
+        {
+          "page": "Athletic_heart_syndrome",
+          "sent": 0,
+          "score": 14.9317,
+          "text": "Athletic heart syndrome , -LRB- AHS -RRB- also known as athlete 's heart , athletic bradycardia , or exercise-induced cardiomegaly is a nonpathological condition commonly seen in sports medicine , in which the human heart is enlarged , and the resting heart rate is lower than normal .",
+          "gold": false
+        },
+        {
+          "page": "Heart",
+          "sent": 18,
+          "score": 12.1065,
+          "text": "The heart beats at a resting rate close to 72 beats per minute .",
+          "gold": false
+        },
+        {
+          "page": "Tachycardia",
+          "sent": 0,
+          "score": 11.993,
+          "text": "Tachycardia , also called tachyarrhythmia , is a heart rate that exceeds the normal resting rate .",
+          "gold": false
+        }
+      ],
+      "dense": [
+        {
+          "page": "Heart",
+          "sent": 19,
+          "score": 0.8037,
+          "text": "Exercise temporarily increases the rate , but lowers resting heart rate in the long term , and is good for heart health .",
+          "gold": true
+        },
+        {
+          "page": "Incremental_exercise",
+          "sent": 17,
+          "score": 0.5557,
+          "text": "Cardiac stress testing",
+          "gold": false
+        },
+        {
+          "page": "Aerobic_exercise",
+          "sent": 2,
+          "score": 0.5403,
+          "text": "Generally , light-to-moderate intensity activities that are sufficiently supported by aerobic metabolism can be performed for extended periods of time .",
+          "gold": false
+        },
+        {
+          "page": "Aerobic_exercise",
+          "sent": 0,
+          "score": 0.5031,
+          "text": "Aerobic exercise -LRB- also known as cardio -RRB- is physical exercise of low to high intensity that depends primarily on the aerobic energy-generating process .",
+          "gold": false
+        },
+        {
+          "page": "Athletic_heart_syndrome",
+          "sent": 13,
+          "score": 0.4851,
+          "text": "Especially during an intensive workout , more blood and oxygen are required to the peripheral tissues of the arms and legs in highly trained athletes ' bodies .",
+          "gold": false
+        }
+      ],
+      "hybrid_rerank": [
+        {
+          "page": "Heart",
+          "sent": 19,
+          "score": 9.2969,
+          "text": "Exercise temporarily increases the rate , but lowers resting heart rate in the long term , and is good for heart health .",
+          "gold": true
+        },
+        {
+          "page": "Tachycardia",
+          "sent": 2,
+          "score": -0.5317,
+          "text": "Heart rates above the resting rate may be normal -LRB- such as with exercise -RRB- or abnormal -LRB- such as with electrical problems within the heart -RRB- .",
+          "gold": false
+        },
+        {
+          "page": "Athletic_heart_syndrome",
+          "sent": 0,
+          "score": -1.085,
+          "text": "Athletic heart syndrome , -LRB- AHS -RRB- also known as athlete 's heart , athletic bradycardia , or exercise-induced cardiomegaly is a nonpathological condition commonly seen in sports medicine , in which the human heart is enlarged , and the resting heart rate is lower than normal .",
+          "gold": false
+        },
+        {
+          "page": "Bradycardia",
+          "sent": 6,
+          "score": -3.9395,
+          "text": "Highly trained athletes may also have athletic heart syndrome , a very slow resting heart rate that occurs as a sport adaptation and helps prevent tachycardia during training .",
+          "gold": false
+        },
+        {
+          "page": "Athletic_heart_syndrome",
+          "sent": 4,
+          "score": -4.1094,
+          "text": "Athlete 's heart is common in athletes who routinely exercise more than an hour a day , and occurs primarily in endurance athletes , though it can occasionally arise in heavy weight trainers .",
+          "gold": false
+        }
+      ],
+      "chain": {
+        "threshold": 0.8,
+        "missing_link": true,
+        "bridges": [
+          {
+            "entity": "Physical exercise",
+            "source": "link"
+          },
+          {
+            "entity": "human heart",
+            "source": "link"
+          }
+        ],
+        "items": [
+          {
+            "hop": 1,
+            "page_id": "Heart",
+            "sent_id": 19,
+            "text": "Exercise temporarily increases the rate , but lowers resting heart rate in the long term , and is good for heart health .",
+            "score": 9.296875,
+            "bridge": null,
+            "gold": true
+          },
+          {
+            "hop": 1,
+            "page_id": "Tachycardia",
+            "sent_id": 2,
+            "text": "Heart rates above the resting rate may be normal -LRB- such as with exercise -RRB- or abnormal -LRB- such as with electrical problems within the heart -RRB- .",
+            "score": -0.531738,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Athletic_heart_syndrome",
+            "sent_id": 0,
+            "text": "Athletic heart syndrome , -LRB- AHS -RRB- also known as athlete 's heart , athletic bradycardia , or exercise-induced cardiomegaly is a nonpathological condition commonly seen in sports medicine , in which the human heart is enlarged , and the resting heart rate is lower than normal .",
+            "score": -1.084961,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Bradycardia",
+            "sent_id": 6,
+            "text": "Highly trained athletes may also have athletic heart syndrome , a very slow resting heart rate that occurs as a sport adaptation and helps prevent tachycardia during training .",
+            "score": -3.939453,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Athletic_heart_syndrome",
+            "sent_id": 4,
+            "text": "Athlete 's heart is common in athletes who routinely exercise more than an hour a day , and occurs primarily in endurance athletes , though it can occasionally arise in heavy weight trainers .",
+            "score": -4.109375,
+            "bridge": null,
+            "gold": false
+          }
+        ]
+      },
+      "nli": {
+        "model": "roberta-large-mnli",
+        "evidence_source": "chain",
+        "rows": [
+          {
+            "page": "Heart",
+            "sent": 19,
+            "p_e": 0.0033,
+            "p_c": 0.9941,
+            "p_n": 0.0026,
+            "gold": true
+          },
+          {
+            "page": "Tachycardia",
+            "sent": 2,
+            "p_e": 0.0138,
+            "p_c": 0.1677,
+            "p_n": 0.8186,
+            "gold": false
+          },
+          {
+            "page": "Athletic_heart_syndrome",
+            "sent": 0,
+            "p_e": 0.0024,
+            "p_c": 0.1583,
+            "p_n": 0.8393,
+            "gold": false
+          },
+          {
+            "page": "Bradycardia",
+            "sent": 6,
+            "p_e": 0.0036,
+            "p_c": 0.0969,
+            "p_n": 0.8996,
+            "gold": false
+          },
+          {
+            "page": "Athletic_heart_syndrome",
+            "sent": 4,
+            "p_e": 0.0505,
+            "p_c": 0.0028,
+            "p_n": 0.9467,
+            "gold": false
+          }
+        ]
+      },
+      "verdict": {
+        "label": "REFUTES",
+        "raw_label": "REFUTES",
+        "abstained": false,
+        "raw_confidence": 0.6366,
+        "confidence": 0.6366,
+        "P": [
+          0.0482,
+          0.9493,
+          0.0025
+        ],
+        "P_calibrated": [
+          0.2582,
+          0.6366,
+          0.1052
+        ],
+        "max_pe": 0.0505,
+        "max_pc": 0.9941,
+        "theta_e": 0.85,
+        "theta_c": 0.99,
+        "T": 3.3029,
+        "tau": 0.3,
+        "evidence": [
+          [
+            "Heart",
+            19
+          ],
+          [
+            "Tachycardia",
+            2
+          ],
+          [
+            "Athletic_heart_syndrome",
+            0
+          ],
+          [
+            "Bradycardia",
+            6
+          ],
+          [
+            "Athletic_heart_syndrome",
+            4
+          ]
+        ],
+        "fever_correct": true
+      },
+      "diagnosis": null,
+      "saved_prediction": "REFUTES",
+      "grounded": true,
+      "hop2_role": null
+    },
+    {
+      "id": 191646,
+      "kind": "NOT ENOUGH INFO",
+      "claim": "Ang Lee is the screenwriter for Star Wars Episode IV.",
+      "gold_label": "NOT ENOUGH INFO",
+      "gold_evidence": [],
+      "bm25": [
+        {
+          "page": "Ang_Lee",
+          "sent": 0,
+          "score": 14.7524,
+          "text": "Ang Lee OBS -LRB- ; born October 23 , 1954 -RRB- is a Taiwanese film director , screenwriter and producer .",
+          "gold": false
+        },
+        {
+          "page": "Star_Wars-COLON-_Dark_Times",
+          "sent": 7,
+          "score": 12.6588,
+          "text": "The series is set in the Star Wars galaxy shortly after the events in Star Wars : Episode III -- Revenge of the Sith , and about 19 years before Star Wars Episode IV : A New Hope .",
+          "gold": false
+        },
+        {
+          "page": "List_of_Star_Wars_filming_locations",
+          "sent": 17,
+          "score": 12.5412,
+          "text": "Star Wars Episode IV : A New Hope -LRB- 1977 -RRB-",
+          "gold": false
+        },
+        {
+          "page": "Dark_Times-COLON-_The_Path_to_Nowhere",
+          "sent": 2,
+          "score": 12.3637,
+          "text": "The series is set in the Star Wars universe shortly after the events in Star Wars : Episode III -- Revenge of the Sith , and about 19 years before Star Wars Episode IV : A New Hope .",
+          "gold": false
+        },
+        {
+          "page": "Darth_Maul_-LRB-comics-RRB-",
+          "sent": 1,
+          "score": 12.2356,
+          "text": "The series is set in the Star Wars galaxy shortly before the Battle of Naboo in Star Wars : Episode I -- The Phantom Menace , and about 32 years before the Battle of Yavin in Star Wars Episode IV : A New Hope .",
+          "gold": false
+        }
+      ],
+      "dense": [
+        {
+          "page": "Ang_Lee",
+          "sent": 0,
+          "score": 0.7667,
+          "text": "Ang Lee OBS -LRB- ; born October 23 , 1954 -RRB- is a Taiwanese film director , screenwriter and producer .",
+          "gold": false
+        },
+        {
+          "page": "Ang_Lee",
+          "sent": 4,
+          "score": 0.628,
+          "text": "Lee also deals with repressed , hidden emotions in many of his films , including Crouching Tiger , Hidden Dragon ; The Ice Storm ; Hulk ; and Brokeback Mountain .",
+          "gold": false
+        },
+        {
+          "page": "Ang_Lee",
+          "sent": 5,
+          "score": 0.5876,
+          "text": "Lee 's work is known for its emotional charge , which critics believe is responsible for his success in offsetting cultural barriers and achieving international recognition .",
+          "gold": false
+        },
+        {
+          "page": "Lee_Daniels",
+          "sent": 5,
+          "score": 0.5874,
+          "text": "Daniels is also a co-creator , executive producer and director of the television series Empire and Star , which debuted in 2015 and 2016 , respectively .",
+          "gold": false
+        },
+        {
+          "page": "Ang_Lee",
+          "sent": 3,
+          "score": 0.5651,
+          "text": "Lee 's earlier films , such as The Wedding Banquet , Pushing Hands , and Eat Drink Man Woman explored the relationships and conflicts between tradition and modernity , Eastern and Western .",
+          "gold": false
+        }
+      ],
+      "hybrid_rerank": [
+        {
+          "page": "Ang_Lee",
+          "sent": 0,
+          "score": 5.3398,
+          "text": "Ang Lee OBS -LRB- ; born October 23 , 1954 -RRB- is a Taiwanese film director , screenwriter and producer .",
+          "gold": false
+        },
+        {
+          "page": "Star_Wars_-LRB-film-RRB-",
+          "sent": 0,
+          "score": 3.1621,
+          "text": "Star Wars -LRB- later retitled Star Wars : Episode IV -- A New Hope -RRB- is a 1977 American epic space opera film written and directed by George Lucas .",
+          "gold": false
+        },
+        {
+          "page": "Star_Wars-COLON-_Episode_III_–_Revenge_of_the_Sith",
+          "sent": 1,
+          "score": 2.1777,
+          "text": "It is the third installment of the Star Wars prequel trilogy and stars Ewan McGregor , Natalie Portman , Hayden Christensen , Ian McDiarmid , Samuel L. Jackson , Christopher Lee , Anthony Daniels , Kenny Baker , and Frank Oz .",
+          "gold": false
+        },
+        {
+          "page": "Drew_Kunin",
+          "sent": 7,
+          "score": 1.9561,
+          "text": "He often works with director Ang Lee .",
+          "gold": false
+        },
+        {
+          "page": "Star_Wars-COLON-_Episode_II_–_Attack_of_the_Clones",
+          "sent": 1,
+          "score": 1.3799,
+          "text": "It is the second installment of the Star Wars prequel trilogy , and stars Ewan McGregor , Natalie Portman , Hayden Christensen , Ian McDiarmid , Samuel L. Jackson , Christopher Lee , Temuera Morrison , Anthony Daniels , Kenny Baker , and Frank Oz .",
+          "gold": false
+        }
+      ],
+      "chain": {
+        "threshold": 0.8,
+        "missing_link": true,
+        "bridges": [
+          {
+            "entity": "Li (李)",
+            "source": "link"
+          },
+          {
+            "entity": "film director",
+            "source": "link"
+          }
+        ],
+        "items": [
+          {
+            "hop": 1,
+            "page_id": "Ang_Lee",
+            "sent_id": 0,
+            "text": "Ang Lee OBS -LRB- ; born October 23 , 1954 -RRB- is a Taiwanese film director , screenwriter and producer .",
+            "score": 5.339844,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Star_Wars_-LRB-film-RRB-",
+            "sent_id": 0,
+            "text": "Star Wars -LRB- later retitled Star Wars : Episode IV -- A New Hope -RRB- is a 1977 American epic space opera film written and directed by George Lucas .",
+            "score": 3.162109,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Star_Wars-COLON-_Episode_III_–_Revenge_of_the_Sith",
+            "sent_id": 1,
+            "text": "It is the third installment of the Star Wars prequel trilogy and stars Ewan McGregor , Natalie Portman , Hayden Christensen , Ian McDiarmid , Samuel L. Jackson , Christopher Lee , Anthony Daniels , Kenny Baker , and Frank Oz .",
+            "score": 2.177734,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Drew_Kunin",
+            "sent_id": 7,
+            "text": "He often works with director Ang Lee .",
+            "score": 1.956055,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Star_Wars-COLON-_Episode_II_–_Attack_of_the_Clones",
+            "sent_id": 1,
+            "text": "It is the second installment of the Star Wars prequel trilogy , and stars Ewan McGregor , Natalie Portman , Hayden Christensen , Ian McDiarmid , Samuel L. Jackson , Christopher Lee , Temuera Morrison , Anthony Daniels , Kenny Baker , and Frank Oz .",
+            "score": 1.379883,
+            "bridge": null,
+            "gold": false
+          }
+        ]
+      },
+      "nli": {
+        "model": "roberta-large-mnli",
+        "evidence_source": "chain",
+        "rows": [
+          {
+            "page": "Ang_Lee",
+            "sent": 0,
+            "p_e": 0.0012,
+            "p_c": 0.0042,
+            "p_n": 0.9946,
+            "gold": false
+          },
+          {
+            "page": "Star_Wars_-LRB-film-RRB-",
+            "sent": 0,
+            "p_e": 0.0027,
+            "p_c": 0.9725,
+            "p_n": 0.0248,
+            "gold": false
+          },
+          {
+            "page": "Star_Wars-COLON-_Episode_III_–_Revenge_of_the_Sith",
+            "sent": 1,
+            "p_e": 0.0051,
+            "p_c": 0.5677,
+            "p_n": 0.4272,
+            "gold": false
+          },
+          {
+            "page": "Drew_Kunin",
+            "sent": 7,
+            "p_e": 0.0053,
+            "p_c": 0.8499,
+            "p_n": 0.1448,
+            "gold": false
+          },
+          {
+            "page": "Star_Wars-COLON-_Episode_II_–_Attack_of_the_Clones",
+            "sent": 1,
+            "p_e": 0.0045,
+            "p_c": 0.7583,
+            "p_n": 0.2372,
+            "gold": false
+          }
+        ]
+      },
+      "verdict": {
+        "label": "NOT ENOUGH INFO",
+        "raw_label": "NOT ENOUGH INFO",
+        "abstained": false,
+        "raw_confidence": 0.2144,
+        "confidence": 0.2144,
+        "P": [
+          0.0053,
+          0.97,
+          0.0247
+        ],
+        "P_calibrated": [
+          0.1344,
+          0.6512,
+          0.2144
+        ],
+        "max_pe": 0.0053,
+        "max_pc": 0.9725,
+        "theta_e": 0.85,
+        "theta_c": 0.99,
+        "T": 3.3029,
+        "tau": 0.3,
+        "evidence": [
+          [
+            "Ang_Lee",
+            0
+          ],
+          [
+            "Star_Wars_-LRB-film-RRB-",
+            0
+          ],
+          [
+            "Star_Wars-COLON-_Episode_III_–_Revenge_of_the_Sith",
+            1
+          ],
+          [
+            "Drew_Kunin",
+            7
+          ],
+          [
+            "Star_Wars-COLON-_Episode_II_–_Attack_of_the_Clones",
+            1
+          ]
+        ],
+        "fever_correct": true
+      },
+      "diagnosis": null,
+      "saved_prediction": "NOT ENOUGH INFO",
+      "grounded": false,
+      "hop2_role": null
+    },
+    {
+      "id": 113505,
+      "kind": "two-hop",
+      "claim": "The Bahamas is a city.",
+      "gold_label": "REFUTES",
+      "gold_evidence": [
+        {
+          "page": "Archipelagic_state",
+          "sent": 0,
+          "text": "An archipelagic state is any internationally recognized state or country that comprises a series of islands that form an archipelago ."
+        },
+        {
+          "page": "Nassau,_Bahamas",
+          "sent": 0,
+          "text": "Nassau -LRB- -LSB- ˈnæsɔː -RSB- -RRB- is the capital , largest city , and commercial centre of the Commonwealth of the Bahamas ."
+        },
+        {
+          "page": "The_Bahamas",
+          "sent": 0,
+          "text": "The Bahamas -LRB- -LSB- bəˈhɑːməz -RSB- -RRB- , known officially as the Commonwealth of The Bahamas , is an archipelagic state within the Lucayan Archipelago ."
+        },
+        {
+          "page": "The_Bahamas",
+          "sent": 1,
+          "text": "It consists of more than 700 islands , cays , and islets in the Atlantic Ocean and is located north of Cuba and Hispaniola -LRB- Haiti and the Dominican Republic -RRB- ; northwest of the Turks and Caicos Islands ; southeast of the US state of Florida and east of the Florida Keys ."
+        },
+        {
+          "page": "The_Bahamas",
+          "sent": 2,
+          "text": "The capital is Nassau on the island of New Providence ."
+        }
+      ],
+      "bm25": [
+        {
+          "page": "Spring_City,_Bahamas",
+          "sent": 0,
+          "score": 8.9593,
+          "text": "Spring City is a town in The Abaco Islands in the Bahamas .",
+          "gold": false
+        },
+        {
+          "page": "Nassau,_Bahamas",
+          "sent": 0,
+          "score": 8.3704,
+          "text": "Nassau -LRB- -LSB- ˈnæsɔː -RSB- -RRB- is the capital , largest city , and commercial centre of the Commonwealth of the Bahamas .",
+          "gold": true
+        },
+        {
+          "page": "Bahamas_at_the_1968_Summer_Olympics",
+          "sent": 0,
+          "score": 8.3165,
+          "text": "The Bahamas competed at the 1968 Summer Olympics in Mexico City , Mexico .",
+          "gold": false
+        },
+        {
+          "page": "Nassau,_Bahamas",
+          "sent": 1,
+          "score": 8.2633,
+          "text": "The city has an estimated population of 274,400 as of 2016 , or 70 percent of the entire population of the Bahamas .",
+          "gold": false
+        },
+        {
+          "page": "Nassau,_Bahamas",
+          "sent": 2,
+          "score": 8.1115,
+          "text": "Lynden Pindling International Airport , the major airport for the Bahamas , is located about 16 km west of Nassau city centre , and has daily flights to major cities in Canada , the Caribbean , the United Kingdom and the United States .",
+          "gold": false
+        }
+      ],
+      "dense": [
+        {
+          "page": "Nassau,_Bahamas",
+          "sent": 0,
+          "score": 0.7854,
+          "text": "Nassau -LRB- -LSB- ˈnæsɔː -RSB- -RRB- is the capital , largest city , and commercial centre of the Commonwealth of the Bahamas .",
+          "gold": true
+        },
+        {
+          "page": "The_Bahamas",
+          "sent": 1,
+          "score": 0.7828,
+          "text": "It consists of more than 700 islands , cays , and islets in the Atlantic Ocean and is located north of Cuba and Hispaniola -LRB- Haiti and the Dominican Republic -RRB- ; northwest of the Turks and Caicos Islands ; southeast of the US state of Florida and east of the Florida Keys .",
+          "gold": true
+        },
+        {
+          "page": "The_Bahamas",
+          "sent": 0,
+          "score": 0.7811,
+          "text": "The Bahamas -LRB- -LSB- bəˈhɑːməz -RSB- -RRB- , known officially as the Commonwealth of The Bahamas , is an archipelagic state within the Lucayan Archipelago .",
+          "gold": true
+        },
+        {
+          "page": "Nassau,_Bahamas",
+          "sent": 3,
+          "score": 0.7494,
+          "text": "The city is located on the island of New Providence , which functions much like a business district .",
+          "gold": false
+        },
+        {
+          "page": "Nassau,_Bahamas",
+          "sent": 1,
+          "score": 0.7455,
+          "text": "The city has an estimated population of 274,400 as of 2016 , or 70 percent of the entire population of the Bahamas .",
+          "gold": false
+        }
+      ],
+      "hybrid_rerank": [
+        {
+          "page": "Nassau,_Bahamas",
+          "sent": 0,
+          "score": 6.9961,
+          "text": "Nassau -LRB- -LSB- ˈnæsɔː -RSB- -RRB- is the capital , largest city , and commercial centre of the Commonwealth of the Bahamas .",
+          "gold": true
+        },
+        {
+          "page": "Nassau,_Bahamas",
+          "sent": 3,
+          "score": 6.6094,
+          "text": "The city is located on the island of New Providence , which functions much like a business district .",
+          "gold": false
+        },
+        {
+          "page": "The_Bahamas",
+          "sent": 0,
+          "score": 6.3164,
+          "text": "The Bahamas -LRB- -LSB- bəˈhɑːməz -RSB- -RRB- , known officially as the Commonwealth of The Bahamas , is an archipelagic state within the Lucayan Archipelago .",
+          "gold": true
+        },
+        {
+          "page": "Nassau,_Bahamas",
+          "sent": 13,
+          "score": 5.7578,
+          "text": "Today the city dominates the entire island and its satellite , Paradise Island .",
+          "gold": false
+        },
+        {
+          "page": "Spring_City,_Bahamas",
+          "sent": 0,
+          "score": 5.7305,
+          "text": "Spring City is a town in The Abaco Islands in the Bahamas .",
+          "gold": false
+        }
+      ],
+      "chain": {
+        "threshold": 0.8,
+        "missing_link": false,
+        "bridges": [
+          {
+            "entity": "Capital city",
+            "source": "link"
+          },
+          {
+            "entity": "New Providence",
+            "source": "link"
+          }
+        ],
+        "items": [
+          {
+            "hop": 1,
+            "page_id": "Nassau,_Bahamas",
+            "sent_id": 0,
+            "text": "Nassau -LRB- -LSB- ˈnæsɔː -RSB- -RRB- is the capital , largest city , and commercial centre of the Commonwealth of the Bahamas .",
+            "score": 6.996094,
+            "bridge": null,
+            "gold": true
+          },
+          {
+            "hop": 1,
+            "page_id": "Nassau,_Bahamas",
+            "sent_id": 3,
+            "text": "The city is located on the island of New Providence , which functions much like a business district .",
+            "score": 6.609375,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "The_Bahamas",
+            "sent_id": 0,
+            "text": "The Bahamas -LRB- -LSB- bəˈhɑːməz -RSB- -RRB- , known officially as the Commonwealth of The Bahamas , is an archipelagic state within the Lucayan Archipelago .",
+            "score": 6.316406,
+            "bridge": null,
+            "gold": true
+          },
+          {
+            "hop": 1,
+            "page_id": "Nassau,_Bahamas",
+            "sent_id": 13,
+            "text": "Today the city dominates the entire island and its satellite , Paradise Island .",
+            "score": 5.757812,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 2,
+            "page_id": "The_Bahamas",
+            "sent_id": 2,
+            "text": "The capital is Nassau on the island of New Providence .",
+            "score": 0.804978,
+            "bridge": "New Providence",
+            "gold": true
+          }
+        ]
+      },
+      "nli": {
+        "model": "roberta-large-mnli",
+        "evidence_source": "chain",
+        "rows": [
+          {
+            "page": "Nassau,_Bahamas",
+            "sent": 0,
+            "p_e": 0.5866,
+            "p_c": 0.2553,
+            "p_n": 0.1581,
+            "gold": true
+          },
+          {
+            "page": "Nassau,_Bahamas",
+            "sent": 3,
+            "p_e": 0.9489,
+            "p_c": 0.0133,
+            "p_n": 0.0379,
+            "gold": false
+          },
+          {
+            "page": "The_Bahamas",
+            "sent": 0,
+            "p_e": 0.0016,
+            "p_c": 0.9961,
+            "p_n": 0.0023,
+            "gold": true
+          },
+          {
+            "page": "Nassau,_Bahamas",
+            "sent": 13,
+            "p_e": 0.8933,
+            "p_c": 0.0495,
+            "p_n": 0.0572,
+            "gold": false
+          },
+          {
+            "page": "The_Bahamas",
+            "sent": 2,
+            "p_e": 0.2076,
+            "p_c": 0.679,
+            "p_n": 0.1134,
+            "gold": true
+          }
+        ]
+      },
+      "verdict": {
+        "label": "REFUTES",
+        "raw_label": "REFUTES",
+        "abstained": false,
+        "raw_confidence": 0.4663,
+        "confidence": 0.4663,
+        "P": [
+          0.4873,
+          0.5115,
+          0.0012
+        ],
+        "P_calibrated": [
+          0.4595,
+          0.4663,
+          0.0742
+        ],
+        "max_pe": 0.9489,
+        "max_pc": 0.9961,
+        "theta_e": 0.85,
+        "theta_c": 0.99,
+        "T": 3.3029,
+        "tau": 0.3,
+        "evidence": [
+          [
+            "Nassau,_Bahamas",
+            0
+          ],
+          [
+            "Nassau,_Bahamas",
+            3
+          ],
+          [
+            "The_Bahamas",
+            0
+          ],
+          [
+            "Nassau,_Bahamas",
+            13
+          ],
+          [
+            "The_Bahamas",
+            2
+          ]
+        ],
+        "fever_correct": true
+      },
+      "diagnosis": null,
+      "saved_prediction": "REFUTES",
+      "grounded": true,
+      "hop2_role": "adds"
+    },
+    {
+      "id": 187557,
+      "kind": "known failure",
+      "claim": "Dan Brown died June 22, 1964.",
+      "gold_label": "REFUTES",
+      "gold_evidence": [
+        {
+          "page": "Dan_Brown",
+          "sent": 3,
+          "text": "Three of them , Angels & Demons -LRB- 2000 -RRB- , The Da Vinci Code -LRB- 2003 -RRB- , and Inferno -LRB- 2013 -RRB- , have been adapted into films ."
+        }
+      ],
+      "bm25": [
+        {
+          "page": "Dan_Brown",
+          "sent": 0,
+          "score": 18.6215,
+          "text": "Daniel Gerhard `` Dan '' Brown -LRB- born June 22 , 1964 -RRB- is an American author of thriller fiction who wrote the 2003 bestselling novel The Da Vinci Code .",
+          "gold": false
+        },
+        {
+          "page": "Dan_W._Brown",
+          "sent": 0,
+          "score": 12.4688,
+          "text": "Dan W. Brown -LRB- born December 22 , 1950 -RRB- is a first-term Republican member of the Missouri Senate representing the 16th district .",
+          "gold": false
+        },
+        {
+          "page": "Stewart_B._Brown",
+          "sent": 0,
+          "score": 11.153,
+          "text": "Stewart B. Brown -LRB- died December 22 , 1973 -RRB- was an American politician from Maine .",
+          "gold": false
+        },
+        {
+          "page": "Amy_Brenneman",
+          "sent": 0,
+          "score": 10.3635,
+          "text": "Amy Frederica Brenneman -LRB- born June 22 , 1964 -RRB- is an American actress , writer , and producer .",
+          "gold": false
+        },
+        {
+          "page": "Death_and_funeral_of_Richard_Nixon",
+          "sent": 10,
+          "score": 9.4946,
+          "text": "Nixon 's wife , Pat , had died ten months earlier on June 22 , 1993 .",
+          "gold": false
+        }
+      ],
+      "dense": [
+        {
+          "page": "Dan_Brown",
+          "sent": 7,
+          "score": 0.6267,
+          "text": "Brown states on his website that his books are not anti-Christian , though he is on a ` constant spiritual journey ' himself , and says that his book The Da Vinci Code is simply `` an entertaining story that promotes spiritual discussion and debate '' and suggests that the book may be used `` as a positive catalyst for introspection and exploration of our faith . ''",
+          "gold": false
+        },
+        {
+          "page": "Dan_Brown",
+          "sent": 0,
+          "score": 0.6154,
+          "text": "Daniel Gerhard `` Dan '' Brown -LRB- born June 22 , 1964 -RRB- is an American author of thriller fiction who wrote the 2003 bestselling novel The Da Vinci Code .",
+          "gold": false
+        },
+        {
+          "page": "Dan_Brown",
+          "sent": 1,
+          "score": 0.5867,
+          "text": "Brown 's novels are treasure hunts set in a 24-hour period , and feature the recurring themes of cryptography , keys , symbols , codes , and conspiracy theories .",
+          "gold": false
+        },
+        {
+          "page": "Dan_Brown",
+          "sent": 6,
+          "score": 0.584,
+          "text": "Brown 's novels that feature the lead character Robert Langdon also include historical themes and Christianity as motifs , and as a result , have generated controversy .",
+          "gold": false
+        },
+        {
+          "page": "Dan_W._Brown",
+          "sent": 1,
+          "score": 0.5826,
+          "text": "Brown previously served in the Missouri House of Representatives from 2008 to 2010 as representative from the 149th district .",
+          "gold": false
+        }
+      ],
+      "hybrid_rerank": [
+        {
+          "page": "Dan_Brown",
+          "sent": 0,
+          "score": 7.6562,
+          "text": "Daniel Gerhard `` Dan '' Brown -LRB- born June 22 , 1964 -RRB- is an American author of thriller fiction who wrote the 2003 bestselling novel The Da Vinci Code .",
+          "gold": false
+        },
+        {
+          "page": "Dan_W._Brown",
+          "sent": 0,
+          "score": 2.9844,
+          "text": "Dan W. Brown -LRB- born December 22 , 1950 -RRB- is a first-term Republican member of the Missouri Senate representing the 16th district .",
+          "gold": false
+        },
+        {
+          "page": "Stewart_B._Brown",
+          "sent": 0,
+          "score": 1.7529,
+          "text": "Stewart B. Brown -LRB- died December 22 , 1973 -RRB- was an American politician from Maine .",
+          "gold": false
+        },
+        {
+          "page": "Dan_W._Brown",
+          "sent": 1,
+          "score": -0.198,
+          "text": "Brown previously served in the Missouri House of Representatives from 2008 to 2010 as representative from the 149th district .",
+          "gold": false
+        },
+        {
+          "page": "Dan_Brown",
+          "sent": 2,
+          "score": -0.4087,
+          "text": "His books have been translated into 52 languages , and as of 2012 , sold over 200 million copies .",
+          "gold": false
+        }
+      ],
+      "chain": {
+        "threshold": 0.8,
+        "missing_link": true,
+        "bridges": [
+          {
+            "entity": "American people",
+            "source": "link"
+          },
+          {
+            "entity": "The Da Vinci Code",
+            "source": "link"
+          }
+        ],
+        "items": [
+          {
+            "hop": 1,
+            "page_id": "Dan_Brown",
+            "sent_id": 0,
+            "text": "Daniel Gerhard `` Dan '' Brown -LRB- born June 22 , 1964 -RRB- is an American author of thriller fiction who wrote the 2003 bestselling novel The Da Vinci Code .",
+            "score": 7.65625,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Dan_W._Brown",
+            "sent_id": 0,
+            "text": "Dan W. Brown -LRB- born December 22 , 1950 -RRB- is a first-term Republican member of the Missouri Senate representing the 16th district .",
+            "score": 2.984375,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Stewart_B._Brown",
+            "sent_id": 0,
+            "text": "Stewart B. Brown -LRB- died December 22 , 1973 -RRB- was an American politician from Maine .",
+            "score": 1.75293,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Dan_W._Brown",
+            "sent_id": 1,
+            "text": "Brown previously served in the Missouri House of Representatives from 2008 to 2010 as representative from the 149th district .",
+            "score": -0.197998,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Dan_Brown",
+            "sent_id": 2,
+            "text": "His books have been translated into 52 languages , and as of 2012 , sold over 200 million copies .",
+            "score": -0.408691,
+            "bridge": null,
+            "gold": false
+          }
+        ]
+      },
+      "nli": {
+        "model": "roberta-large-mnli",
+        "evidence_source": "chain",
+        "rows": [
+          {
+            "page": "Dan_Brown",
+            "sent": 0,
+            "p_e": 0.0069,
+            "p_c": 0.9819,
+            "p_n": 0.0112,
+            "gold": false
+          },
+          {
+            "page": "Dan_W._Brown",
+            "sent": 0,
+            "p_e": 0.0029,
+            "p_c": 0.5718,
+            "p_n": 0.4253,
+            "gold": false
+          },
+          {
+            "page": "Stewart_B._Brown",
+            "sent": 0,
+            "p_e": 0.0035,
+            "p_c": 0.9741,
+            "p_n": 0.0225,
+            "gold": false
+          },
+          {
+            "page": "Dan_W._Brown",
+            "sent": 1,
+            "p_e": 0.0038,
+            "p_c": 0.8887,
+            "p_n": 0.1074,
+            "gold": false
+          },
+          {
+            "page": "Dan_Brown",
+            "sent": 2,
+            "p_e": 0.0025,
+            "p_c": 0.1642,
+            "p_n": 0.8333,
+            "gold": false
+          }
+        ]
+      },
+      "verdict": {
+        "label": "NOT ENOUGH INFO",
+        "raw_label": "NOT ENOUGH INFO",
+        "abstained": false,
+        "raw_confidence": 0.1743,
+        "confidence": 0.1743,
+        "P": [
+          0.0069,
+          0.9819,
+          0.0112
+        ],
+        "P_calibrated": [
+          0.1505,
+          0.6752,
+          0.1743
+        ],
+        "max_pe": 0.0069,
+        "max_pc": 0.9819,
+        "theta_e": 0.85,
+        "theta_c": 0.99,
+        "T": 3.3029,
+        "tau": 0.3,
+        "evidence": [
+          [
+            "Dan_Brown",
+            0
+          ],
+          [
+            "Dan_W._Brown",
+            0
+          ],
+          [
+            "Stewart_B._Brown",
+            0
+          ],
+          [
+            "Dan_W._Brown",
+            1
+          ],
+          [
+            "Dan_Brown",
+            2
+          ]
+        ],
+        "fever_correct": false
+      },
+      "diagnosis": "Stage blamed by the error analysis: **verifier**, i.e. the verifier gives the wrong label. Given the annotated evidence instead (oracle substitution), the verifier answers NOT ENOUGH INFO. The NLI model itself does lean the right way: its highest p(contradiction) is 0.9819, but the decision threshold tuned on validation is 0.99, so the rule answers NOT ENOUGH INFO. The threshold blocks this answer, not the model's reading.",
+      "saved_prediction": "NOT ENOUGH INFO",
+      "grounded": false,
+      "hop2_role": null
+    }
+  ],
+  "live_check": [
+    {
+      "id": 156656,
+      "kind": "SUPPORTS",
+      "cached": "SUPPORTS",
+      "live": "SUPPORTS",
+      "same_label": true,
+      "hop1_overlap_of_5": 5,
+      "timings_s": {
+        "retrieval": 0.259,
+        "chain": 0.337,
+        "verifier": 0.043
+      }
+    },
+    {
+      "id": 135338,
+      "kind": "REFUTES",
+      "cached": "REFUTES",
+      "live": "REFUTES",
+      "same_label": true,
+      "hop1_overlap_of_5": 5,
+      "timings_s": {
+        "retrieval": 0.058,
+        "chain": 0.081,
+        "verifier": 0.041
+      }
+    },
+    {
+      "id": 191646,
+      "kind": "NOT ENOUGH INFO",
+      "cached": "NOT ENOUGH INFO",
+      "live": "NOT ENOUGH INFO",
+      "same_label": true,
+      "hop1_overlap_of_5": 4,
+      "timings_s": {
+        "retrieval": 0.055,
+        "chain": 0.085,
+        "verifier": 0.038
+      }
+    },
+    {
+      "id": 113505,
+      "kind": "two-hop",
+      "cached": "REFUTES",
+      "live": "REFUTES",
+      "same_label": true,
+      "hop1_overlap_of_5": 5,
+      "timings_s": {
+        "retrieval": 0.064,
+        "chain": 0.081,
+        "verifier": 0.032
+      }
+    },
+    {
+      "id": 187557,
+      "kind": "known failure",
+      "cached": "NOT ENOUGH INFO",
+      "live": "NOT ENOUGH INFO",
+      "same_label": true,
+      "hop1_overlap_of_5": 5,
+      "timings_s": {
+        "retrieval": 0.061,
+        "chain": 0.082,
+        "verifier": 0.03
+      }
+    }
+  ]
+}

@@ -12,7 +12,7 @@ each evidence sentence it used. Data: FEVER 1.0 and HotpotQA (distractor dev). R
 | 2 · Baselines (M1, M2) | 5–7 | done on Kaggle (results below) |
 | 3 · Pipeline v1 (M2, M3, M4; M1 integrates) | 8–14 | done on Kaggle (results below) |
 | 4 · Improvements, ablations, errors | 15–18 | done: 15–17 on Kaggle (results below), 18 drafted in `docs/contributions.md` |
-| 5 · Demo, report, viva | 19–21 | 19: demo code written, tests pass locally; **cache not yet built on Kaggle** (notebook 08) |
+| 5 · Demo, report, viva | 19–21 | 19: demo cache built and checked on Kaggle (notebook 08); 20: report drafted in `docs/report.md` and `docs/report.docx`, members to fill the marked fields; 21: to do |
 
 ## Repository layout
 
@@ -57,6 +57,7 @@ notebooks/demo.ipynb       Prompt 19: the demo, offline from the cache (no GPU, 
 configs/pipeline_*.yaml    one file per pipeline row; pipeline_base.yaml lists the table rows
 data/README.md             data sources, file layout, Kaggle Dataset upload steps
 docs/contributions.md      Prompt 18: individual contribution summaries (M1-M4)
+docs/report.md, report.docx  Prompt 20: project report (figures in docs/figures/)
 outputs/<run_name>/<step>/ run.log, config_used.yaml, metrics.json for every script run
 ```
 
@@ -248,6 +249,14 @@ sentence decides the label), a claim where hop 2 completes the evidence (or the 
 failure from the error-analysis sample with its diagnosis.
 To choose claims by hand, set their ids in `configs/demo.yaml` (`demo.claim_ids`). To demo locally without
 Kaggle, copy the cache to `docs/demo_cache.json`.
+
+### Phase 5 results (Kaggle, notebook 08)
+
+- **Live check:** the live pipeline gives the cached label on 5 of 5 demo claims; hop-1 sentences agree on 4 or 5 of 5.
+- **Threshold effect (5k subset):** 414 SUPPORTS/REFUTES claims are wrongly answered NEI although the gold label has
+  the highest probability; 753 NEI claims are right only because of the thresholds.
+- **Second hop:** in the 5k subset, no two-page claim has its annotated evidence completed by a hop-2 page that hop 1 missed. The two-hop demo
+  claim is therefore one where hop 2 adds an annotated sentence without completing the evidence.
 
 ## NLI checkpoints and FEVER leakage (Prompt 12)
 
