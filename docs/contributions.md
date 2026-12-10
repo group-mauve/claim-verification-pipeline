@@ -11,7 +11,7 @@ listed in the README. "5k" = the class-balanced 5,000-claim test subset of FEVER
 **Baseline:** BM25, the first-stage baseline for all other retrievers.
 **Result:** 50,000-page corpus with 100% evidence coverage. The metric code matches the official FEVER scorer.
 BM25 (k1 0.6, b 0.4, tuned on validation) reaches sentence Recall@10 0.8267 and MRR 0.7220 at 3.85 ms per query.
-**Delta:** the integrated best pipeline scores FEVER 0.6592 on 5k, against 0.6004 with BM25 evidence (+0.0588).
+**Delta:** the integrated best pipeline scores FEVER 0.6576 on 5k, against 0.6004 with BM25 evidence (+0.0572).
 **Example:** "Mason Evans, Jr. grows up in Idaho": BM25 ranks the annotated Boyhood sentence first, because it matches the exact name.
 **Failure:** "Psych takes place in Massachusetts": BM25 returns other Massachusetts sentences and misses the Psych page.
 
@@ -43,5 +43,5 @@ recall goes from 0.5084 to 0.5069 (−0.0015). End-to-end FEVER on 5k: 0.6576 wi
 **Baseline:** claim-only DeBERTa (claim text, no evidence): macro-F1 0.6274 on 5k.
 **Result:** RoBERTa-large-MNLI per sentence: macro-F1 0.6919 (+0.0645). It beats DeBERTa NLI by 0.1213 (real).
 Calibration lowers ECE from 0.2516 to 0.1868. The system is right on 52.3% of claims the claim-only model gets wrong.
-**Example:** "Rhythm Nation was covered by an American singer": the verifier reads "covered by Pink" and answers SUPPORTS.
-**Failure:** "Dan Brown died June 22, 1964": the evidence says "born June 22, 1964", but the verifier answers NOT ENOUGH INFO instead of REFUTES.
+**Example:** "Exercise raises resting heart rate in the long term": (Heart, 19) says exercise lowers it; p(contradiction) 0.994, so REFUTES.
+**Failure:** "Dan Brown died June 22, 1964": p(contradiction) is 0.982, but the tuned threshold is 0.99, so the answer is NOT ENOUGH INFO.

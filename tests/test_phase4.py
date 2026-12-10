@@ -98,6 +98,29 @@ def test_refutes_words_finds_negation():
     assert "never" not in set(tw["word"])  # below min_count
 
 
+def test_demo_hop2_role_and_verdict_text():
+    from src import demo as DM
+
+    two = claim(1, "SUPPORTS", [[("P", 1), ("Q", 2)]])
+    item = lambda hop, p, s: {"hop": hop, "page_id": p, "sent_id": s}  # noqa: E731
+    assert DM.hop2_role(two, [("P", 1), ("X", 0)], [item(1, "P", 1), item(2, "Q", 2)]) == "completes"
+    assert DM.hop2_role(two, [("P", 1), ("Q", 2)], [item(1, "P", 1), item(2, "Q", 2)]) == "adds"   # hop 1 had it already
+    assert DM.hop2_role(two, [("P", 1), ("Q", 0)], [item(1, "P", 1), item(2, "Q", 2)]) == "adds"   # same page as hop 1
+    assert DM.hop2_role(two, [("P", 1)], [item(1, "P", 1), item(2, "X", 0)]) is None
+
+    # the Dan Brown case: p(contradiction) 0.98 is blocked by theta_c = 0.99
+    params = {"theta_e": 0.85, "theta_c": 0.99, "T": 3.3, "tau": 0.3}
+    v = DM.decide_one([{"p_e": 0.007, "p_c": 0.982, "p_n": 0.011}], params, True)
+    assert v["label"] == "NOT ENOUGH INFO" and v["confidence"] < 0.3
+    text = DM.view_verdict({"verdict": {**v, "evidence": [], "fever_correct": False}, "gold_label": "REFUTES"})
+    assert "at or above" not in text and "Neither threshold is passed" in text
+    err = {"stage": "verifier", "gold": "REFUTES", "pred": "NOT ENOUGH INFO", "oracle_pred": "NOT ENOUGH INFO"}
+    assert "The threshold blocks this answer" in DM.diagnosis(err, v)
+    P = np.array([[0.1, 0.8, 0.1], [0.1, 0.8, 0.1], [0.8, 0.1, 0.1]])
+    eff = DM.threshold_effect({"P": P}, np.array([1, 2, 0]), np.array([2, 2, 0]))
+    assert (eff["blocked"], eff["saved"], eff["n_wrong_label"]) == (1, 1, 1)
+
+
 # ----------------------------------------------------------------- end to end: Prompts 15 -> 17
 def test_phase4_end_to_end(tiny, monkeypatch):
     from src.analysis import errors as ER

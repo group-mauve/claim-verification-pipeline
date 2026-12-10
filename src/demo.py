@@ -10,8 +10,9 @@ For each demo claim, four steps are shown:
 3. verifier: NLI probabilities (entailment / contradiction / neutral) for each evidence sentence;
 4. verdict: the aggregation rule, calibrated confidence, NOT ENOUGH INFO when unsure, and the (page, sentence)
    evidence, with the gold label and the FEVER-score outcome.
-Five claims are cached: a SUPPORTS, a REFUTES and a NOT ENOUGH INFO claim the system gets right, a claim whose
-evidence needs the second hop, and a known failure with its diagnosis from the error analysis (Prompt 17).
+Five claims are cached: a SUPPORTS, a REFUTES and a NOT ENOUGH INFO claim the system gets right, a claim where hop 2
+completes the evidence, and a known failure with its diagnosis from the error analysis (Prompt 17). A SUPPORTS or
+REFUTES success is shown only if the sentence that decides it is annotated evidence (right for the right reason).
 
 The cache is built from the saved outputs of the best configuration (Prompt 16): retriever runs, chains, the NLI
 cache, and the fitted thresholds / temperature / tau. Every verdict is recomputed from those parts and checked
@@ -56,6 +57,7 @@ def decide_one(rows: list[dict], params: dict, use_tau: bool) -> dict:
     P_T = softmax(claim_logits(P) / T)  # the same transformation as src/pipeline.decide
     label = abstain(raw, confidence(P_T, raw), params["tau"]) if use_tau and params.get("tau") is not None else raw
     return {"label": LABELS[int(label[0])], "raw_label": LABELS[int(raw[0])], "abstained": bool(label[0] != raw[0]),
+            "raw_confidence": round(float(confidence(P_T, raw)[0]), 4),
             "confidence": round(float(confidence(P_T, label)[0]), 4), "P": [round(float(x), 4) for x in P[0]],
             "P_calibrated": [round(float(x), 4) for x in P_T[0]], "max_pe": round(float(max_pe), 4), "max_pc": round(float(max_pc), 4),
             "theta_e": params["theta_e"], "theta_c": params["theta_c"], "T": round(float(T), 4), "tau": params.get("tau") if use_tau else None}
@@ -103,32 +105,56 @@ def nli_rows_from(table) -> list[dict]:
             for p, s, e, c, n in zip(table["page_id"], table["sent_id"], table["p_e"], table["p_c"], table["p_n"])]
 
 
-def pick_claims(test: list[dict], ids_override: dict, correct: dict, chains: dict, errors: list[dict], failure_stage: str,
-                max_words: int, seed: int) -> dict:
-    """kind -> claim id (see the module docstring); ids_override wins where given."""
-    from src.chain.two_hop import spans_pages
+def hop2_role(claim: dict, hop1: list, chain: list[dict]) -> str | None:
+    """What hop 2 did for this claim: 'completes' = the chain holds a full annotated evidence set that the hop-1 top 5
+    does not, using a hop-2 sentence from a page hop 1 did not reach; 'adds' = some hop-2 sentence is annotated."""
     from src.utils import evidence_sets
 
-    rng = random.Random(seed)
+    sets = [{tuple(x) for x in g} for g in evidence_sets(claim)]
+    one, pages = set(hop1[:5]), {p for p, _ in hop1[:5]}
+    full = {(it["page_id"], it["sent_id"]) for it in chain}
+    two = {(it["page_id"], it["sent_id"]) for it in chain if it["hop"] == 2}
+    if not any(g <= one for g in sets) and any(g <= full and any(k[0] not in pages for k in g & two) for g in sets):
+        return "completes"
+    return "adds" if any(g & two for g in sets) else None
+
+
+def pick_claims(test: list[dict], ids_override: dict, correct: dict, grounded: set, hop1: dict, chains: dict, errors: list[dict],
+                failure_stage: str, max_words: int, seed: int) -> dict:
+    """kind -> claim id (see the module docstring); ids_override wins where given.
+    grounded = ids of claims whose deciding sentence is annotated evidence."""
+    from src.chain.two_hop import spans_pages
+
     order = list(test)
-    rng.shuffle(order)
+    random.Random(seed).shuffle(order)
     short = [c for c in order if len(c["claim"].split()) <= max_words]
     out = {}
     for lab in LABELS:
         out[lab] = next((c["id"] for c in short if c["label"] == lab and correct.get(c["id"])
-                         and (lab == LABELS[2] or not spans_pages(c))), None)
-    two = [c for c in order if spans_pages(c) and c["id"] in chains]
-    def hop2_gold(c):
-        gold = {x for g in evidence_sets(c) for x in g}
-        return any(it["hop"] == 2 and (it["page_id"], it["sent_id"]) in gold for it in chains[c["id"]]["chain"])
-    out["two-hop"] = next((c["id"] for c in two if hop2_gold(c) and correct.get(c["id"])), None) or \
-        next((c["id"] for c in two if hop2_gold(c)), None)
+                         and (lab == LABELS[2] or (not spans_pages(c) and c["id"] in grounded))), None)
+    # best available two-hop claim: hop 2 completes the evidence and the answer is right for the right reason
+    def rank(c):
+        role = hop2_role(c, hop1.get(c["id"], []), chains[c["id"]]["chain"])
+        return (role == "completes", role is not None, bool(correct.get(c["id"])), c["id"] in grounded)
+    two = [(rank(c), c["id"]) for c in order if c["id"] in chains and spans_pages(c)]
+    two = [x for x in two if x[0][1]]
+    out["two-hop"] = max(two, key=lambda x: x[0])[1] if two else None
     fail = [e for e in errors if e["stage"] == failure_stage and not e["label_right"]] or errors
     out["known failure"] = fail[0]["id"] if fail else None
     for k, v in (ids_override or {}).items():
         if v is not None:
             out[k] = v
     return out
+
+
+def threshold_effect(agg: dict, gold: np.ndarray, pred: np.ndarray) -> dict:
+    """The rule answers NEI unless a probability passes theta. Counts what that costs and what it buys:
+    blocked = S/R claims answered NEI although the gold label has the highest claim-level probability;
+    saved = NEI claims answered NEI although S or R has the highest claim-level probability."""
+    top = agg["P"].argmax(1)
+    return {"n_claims": int(len(gold)), "n_wrong_label": int((pred != gold).sum()),
+            "blocked": int(((gold != 2) & (pred == 2) & (top == gold)).sum()),
+            "saved": int(((gold == 2) & (pred == 2) & (top != 2)).sum())}
 
 
 def diagnosis(err: dict, verdict: dict) -> str:
@@ -139,6 +165,11 @@ def diagnosis(err: dict, verdict: dict) -> str:
     else:
         text += f" Given the annotated evidence instead (oracle substitution), the verifier answers {err['oracle_pred']}"
         text += " - so the retrieval side is to blame." if err["oracle_pred"] == err["gold"] and stage != "verifier" else "."
+    best_p, theta, name = ((verdict["max_pc"], verdict["theta_c"], "contradiction") if err["gold"] == "REFUTES"
+                           else (verdict["max_pe"], verdict["theta_e"], "entailment"))
+    if stage == "verifier" and err["gold"] != LABELS[2] and verdict["raw_label"] == LABELS[2] and 0.5 < best_p <= theta:
+        text += (f" The NLI model itself does lean the right way: its highest p({name}) is {best_p}, but the decision threshold tuned on "
+                 f"validation is {theta}, so the rule answers NOT ENOUGH INFO. The threshold blocks this answer, not the model's reading.")
     if err.get("possible_annotation_gap"):
         text += " A sentence outside the annotated set decides the label confidently: possibly missing annotation."
     return text
@@ -149,7 +180,7 @@ def build_cache(cfg: dict, log) -> dict:
     from src.retrieval.common import (find_corpus_dir, find_output, find_splits_dir, load_claims, load_corpus, read_run,
                                       require_output, resolve_run, sentence_lookup)
     from src.utils import evidence_sets, read_jsonl
-    from src.verify.evidence import NLICache, sentence_table
+    from src.verify.evidence import NLICache, aggregate, gold_indices, sentence_table
 
     dc = cfg["demo"]
     corpus = load_corpus(find_corpus_dir(cfg))
@@ -175,7 +206,23 @@ def build_cache(cfg: dict, log) -> dict:
     model = cfg["verifiers"][best["verifier"]]["model"]
     cache = NLICache(cfg, _CachedOnly(model), log)
 
-    picks = pick_claims(test, dc.get("claim_ids"), correct, chains, errors, dc["failure_stage"], dc["max_words"], cfg["seed"])
+    # per-sentence probabilities of the best configuration on every test claim (all from the NLI cache)
+    hop1_keys = {c["id"]: [(p, s) for p, s, _ in runs["auto"].get(c["id"], [])[:5]] for c in test}
+    evid_all = {c["id"]: [(it["page_id"], it["sent_id"]) for it in chains[c["id"]]["chain"]] if best["source"] == "chain" and c["id"] in chains
+                else hop1_keys[c["id"]] for c in test}
+    table = sentence_table(evid_all, test, texts, cache)
+    grounded = set()
+    for label, col in (("SUPPORTS", "p_e"), ("REFUTES", "p_c")):
+        sub = table[table["id"].isin([c["id"] for c in test if c["label"] == label])]
+        for r in sub.loc[sub.groupby("id")[col].idxmax()].itertuples():
+            if (r.page_id, int(r.sent_id)) in {tuple(x) for g in evidence_sets(by_id[r.id]) for x in g}:
+                grounded.add(r.id)
+    pred = np.array([LABELS.index(saved[c["id"]]["predicted_label"]) for c in test])
+    effect = threshold_effect(aggregate(table, test), gold_indices(test), pred)
+    log.info(f"Threshold effect: {effect['blocked']:,} S/R claims answered NEI although the gold label has the highest probability (of "
+             f"{effect['n_wrong_label']:,} wrong labels); {effect['saved']:,} NEI claims answered right only because of the thresholds")
+
+    picks = pick_claims(test, dc.get("claim_ids"), correct, grounded, hop1_keys, chains, errors, dc["failure_stage"], dc["max_words"], cfg["seed"])
     log.info(f"Demo claims: {picks}")
     entries = []
     for kind in KINDS:
@@ -195,13 +242,15 @@ def build_cache(cfg: dict, log) -> dict:
         entry["saved_prediction"] = saved.get(cid, {}).get("predicted_label")
         if entry["saved_prediction"] is not None and entry["saved_prediction"] != verdict["label"]:
             log.warning(f"Claim {cid}: demo verdict {verdict['label']} differs from the saved prediction {entry['saved_prediction']}")
+        entry["grounded"] = cid in grounded
+        entry["hop2_role"] = hop2_role(c, hop1_keys[cid], row["chain"]) if c["label"] != LABELS[2] else None
         err = next((e for e in errors if e["id"] == cid), None)
         if err is not None:
             entry["diagnosis"] = diagnosis(err, verdict)
         entries.append(entry)
         log.info(f"[{kind}] {c['claim']} | gold {c['label']} | verdict {verdict['label']} ({verdict['confidence']}) | "
-                 f"FEVER-correct {entry['verdict']['fever_correct']}")
-    return {"config": describe(best), "best": best, "params": params, "chain_threshold": chain_m.get("threshold"),
+                 f"FEVER-correct {entry['verdict']['fever_correct']} | decided by annotated evidence {entry['grounded']} | hop 2 {entry['hop2_role']}")
+    return {"threshold_effect": effect, "config": describe(best), "best": best, "params": params, "chain_threshold": chain_m.get("threshold"),
             "test_split": dc["test_split"], "nli_model": model, "entries": entries}
 
 
@@ -238,6 +287,7 @@ class LivePipeline:
         self.ner = EntityFinder(lc["spacy_model"], log)
         v = cfg["verifiers"][settings["best"]["verifier"]]
         self.nli = NLIScorer(v["model"], v.get("fp16", True), v["max_length"], v["batch_size"], log)
+        self.nli.logits(["Warm-up sentence."], ["Warm-up."])  # loads the model now, so the first claim is not slow
         log.info(f"Live pipeline ready in {time.time() - t0:.0f}s (device {self.device})")
 
     def run(self, claim_text: str, gold: dict | None = None) -> dict:
@@ -330,6 +380,8 @@ def view_chain(e: dict) -> str:
                      f"{it['score']:.3f} | {it['bridge'] or 'hybrid + rerank'} |")
     note = ("No hop-2 sentence passed the threshold, so the chain is the hop-1 top 5." if ch["missing_link"]
             else "Hop-2 sentences replace the last hop-1 sentences, so the chain keeps 5 sentences.")
+    note += {"completes": " **Hop 2 completes the evidence:** the hop-1 top 5 alone does not hold a full annotated evidence set.",
+             "adds": " Hop 2 adds an annotated sentence, but is not what completes the evidence."}.get(e.get("hop2_role"), "")
     return (f"#### Step 2 · Evidence chain\n\nBridge entities (from the top hop-1 sentences): {br}. Hop-2 threshold "
             f"(cosine, tuned on validation): {ch['threshold']}. {note}\n\n" + "\n".join(lines))
 
@@ -348,9 +400,14 @@ def view_verdict(e: dict) -> str:
     v = e["verdict"]
     rule = (f"max p(contradiction) = {v['max_pc']} {'>' if v['max_pc'] > v['theta_c'] else '<='} θc = {v['theta_c']}; "
             f"max p(entailment) = {v['max_pe']} {'>' if v['max_pe'] > v['theta_e'] else '<='} θe = {v['theta_e']} → rule label {v['raw_label']}.")
-    calib = f" Calibrated confidence (temperature T = {v['T']}): {v['confidence']}."
-    if v.get("tau") is not None:
-        calib += (f" Below τ = {v['tau']}, so the answer becomes NOT ENOUGH INFO." if v["abstained"] else f" At or above τ = {v['tau']}, so the label is kept.")
+    calib = f" Calibrated confidence of the final label (temperature T = {v['T']}): {v['confidence']}."
+    if v.get("tau") is not None and v["raw_label"] != LABELS[2]:
+        calib += (f" The rule label had confidence {v['raw_confidence']}, below τ = {v['tau']}, so the answer becomes NOT ENOUGH INFO."
+                  if v["abstained"] else f" It is at or above τ = {v['tau']}, so the label is kept.")
+    elif v["raw_label"] == LABELS[2]:
+        calib += " Neither threshold is passed, so the answer is NOT ENOUGH INFO (τ only applies to SUPPORTS / REFUTES answers)."
+        if v["confidence"] < max(v["P_calibrated"]):
+            calib += " The confidence is low because the rule, not the highest probability, chose this label."
     ev = "; ".join(f"({_title(p)}, {s})" for p, s in v["evidence"]) or "none"
     outcome = ""
     if e["gold_label"] in LABELS:

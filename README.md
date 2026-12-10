@@ -243,8 +243,9 @@ python -m src.demo --config configs/demo.yaml --live-check   # cache + live pipe
 ```
 The cache is built from the saved outputs of the best configuration (runs, chains, NLI cache, fitted thresholds,
 T and tau); every recomputed verdict is checked against the saved prediction. The five claims are picked
-automatically (seed 42): a SUPPORTS, a REFUTES and a NOT ENOUGH INFO claim the system gets right, a claim whose
-annotated evidence is found by hop 2, and a verifier failure from the error-analysis sample with its diagnosis.
+automatically (seed 42): a SUPPORTS, a REFUTES and a NOT ENOUGH INFO claim the system gets right (S/R only if an annotated
+sentence decides the label), a claim where hop 2 completes the evidence (or the closest available), and a verifier
+failure from the error-analysis sample with its diagnosis.
 To choose claims by hand, set their ids in `configs/demo.yaml` (`demo.claim_ids`). To demo locally without
 Kaggle, copy the cache to `docs/demo_cache.json`.
 
