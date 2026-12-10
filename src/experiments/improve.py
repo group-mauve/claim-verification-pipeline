@@ -40,21 +40,10 @@ from src.experiments.engine import Engine, describe
 from src.pipeline import decide, end_to_end_metrics, predictions
 from src.retrieval.common import find_model_dir, find_output, find_splits_dir, load_claims, require_output
 from src.utils import LABELS, load_config, read_jsonl, resolve, save_json, set_seed, start_run, write_jsonl
-from src.verify.calibrate import claim_logits, confidence
+from src.verify.calibrate import claim_logits, confidence, fit_temperature_balanced
 from src.verify.evidence import INDEX_OF, aggregate, classification_report, gold_indices, macro_f1_idx, softmax
 
 METRICS = ("label_accuracy", "macro_f1", "fever_score", "ece")
-
-
-def fit_temperature_balanced(z: np.ndarray, y: np.ndarray) -> float:
-    """T minimising the validation NLL averaged per class, so each class counts equally."""
-    from scipy.optimize import minimize_scalar
-
-    def loss(lt: float) -> float:
-        logp = np.log(np.clip(softmax(z / np.exp(lt))[np.arange(len(y)), y], 1e-12, None))
-        return float(-np.mean([logp[y == k].mean() for k in np.unique(y)]))
-
-    return float(np.exp(minimize_scalar(loss, bounds=(-3.0, 3.0), method="bounded").x))
 
 
 def result(claims: list[dict], labels: np.ndarray, conf: np.ndarray, evid: dict, log) -> dict:

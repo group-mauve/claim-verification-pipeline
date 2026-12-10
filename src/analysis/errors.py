@@ -23,6 +23,9 @@ Run (after Prompt 16, which writes outputs/ablations/best_config.json; uses the 
    they are flagged for reading by hand.
 The same attribution is also applied to every wrong prediction, so the 50-claim shares can be compared with
 the full distribution.
+With configs/errors_final.yaml the same analysis runs on the final system (verifier fine-tuned on FEVER, notebook 10).
+It must reproduce the predictions saved by notebook 09. Two tables are added: failures per stage before and after, and
+the final verifier with each retrieval method. Outputs then go to outputs/analysis_final/ and tables/*_final.md.
 Outputs: outputs/tables/errors.md, outputs/analysis/errors_examples.md and .jsonl, outputs/analysis/metrics.json.
 """
 from __future__ import annotations
@@ -36,9 +39,10 @@ from collections import Counter
 import numpy as np
 
 from src.eval.metrics import is_strictly_correct
+from src.experiments.ablations import bootstrap_gap
 from src.experiments.engine import Engine, describe
 from src.retrieval.common import require_output
-from src.utils import evidence_sets, load_config, readable_title, resolve, save_json, set_seed, start_run, write_jsonl
+from src.utils import evidence_sets, load_config, read_jsonl, readable_title, resolve, save_json, set_seed, start_run, write_jsonl
 from src.verify.calibrate import apply
 from src.verify.evidence import INDEX_OF, LABEL_OF, aggregate, oracle_evidence
 
@@ -86,6 +90,42 @@ def stratified_sample(items: list[dict], key: str, n: int, seed: int) -> list[di
     return out
 
 
+def check_reproduces(saved: list[dict], test: list[dict], labels: np.ndarray, max_share: float, log) -> None:
+    """The recomputed labels must be the ones notebook 09 reported (a few fp16 borderline labels may differ)."""
+    by_id = {p["id"]: p["predicted_label"] for p in saved}
+    differ = sum(by_id[c["id"]] != LABEL_OF[l] for c, l in zip(test, labels))
+    log.info(f"Check: {len(test) - differ:,} of {len(test):,} labels equal the predictions saved by notebook 09")
+    assert differ <= max_share * len(test), f"the final system does not reproduce notebook 09 ({differ} labels differ)"
+
+
+def stages_before_after(before: dict, counts: Counter, n_wrong: int, n_test: int) -> str:
+    """Failures per stage for the system before and after the verifier was fine-tuned (all wrong predictions)."""
+    b, nb = before["all_counts"], before["n_wrong"]
+    assert before["n_test"] == n_test, "before and after were analysed on different claims"
+    lines = [f"# Failures per stage, before and after fine-tuning the verifier ({n_test:,} claims)", "",
+             "| Stage | Before | After | Change |", "|---|---|---|---|"]
+    for st in STAGES:
+        x, y = b.get(st, 0), counts[st]
+        lines.append(f"| {st} | {x:,} ({x / max(nb, 1):.1%}) | {y:,} ({y / max(n_wrong, 1):.1%}) | {y - x:+,} |")
+    lines.append(f"| **All wrong predictions** | {nb:,} | {n_wrong:,} | {n_wrong - nb:+,} |")
+    return "\n".join(lines) + "\n\n\"calibration\" = a NOT ENOUGH INFO claim answered SUPPORTS or REFUTES, in both systems.\n"
+
+
+def compare_sources(eng: Engine, best: dict, res: dict, sources: list[str]) -> tuple[str, list[dict]]:
+    """The final verifier with the evidence of each retrieval method. The system itself is not chosen again here."""
+    lines = [f"# Final verifier with each retrieval method ({res['n_test']:,} claims)", "",
+             "| Evidence | Label accuracy | Macro-F1 | FEVER score | FEVER score, final system minus this row (95% interval) |", "|---|---|---|---|---|"]
+    out = []
+    for src in [*sources, best["source"]]:
+        r = res if src == best["source"] else eng.evaluate({**best, "source": src})
+        ci = None if r is res else bootstrap_gap("fever_score", res, r)
+        gap = "final system" if ci is None else f"{res['fever_score'] - r['fever_score']:+.4f} ({ci[0]:+.4f} to {ci[1]:+.4f})"
+        lines.append(f"| {src} top {best['k']} | {r['label_accuracy']:.4f} | {r['macro_f1']:.4f} | {r['fever_score']:.4f} | {gap} |")
+        out.append({"source": src, **{m: r[m] for m in ("label_accuracy", "macro_f1", "fever_score", "ece")}, "final_minus_row_ci95": ci})
+    return "\n".join(lines) + ("\n\nThe verifier was trained once, on reranked one-hop evidence, and is not retrained per row. "
+                               "T is refitted on validation for each row.\n"), out
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--config", default="configs/errors.yaml")
@@ -96,11 +136,15 @@ def main(argv=None) -> int:
     run_dir, log = start_run(cfg)
     ec = cfg["errors"]
     eng = Engine(cfg, log)
-    best = json.loads(require_output(cfg, "ablations", "best_config.json").read_text(encoding="utf-8"))
+    final = cfg.get("final_system")  # configs/errors_final.yaml; otherwise the best configuration of Prompt 16
+    best = final or json.loads(require_output(cfg, "ablations", "best_config.json").read_text(encoding="utf-8"))
+    suffix = "_final" if final else ""
     log.info(f"Best configuration: {describe(best)}")
     res = eng.evaluate(best, keep=True)
     test = eng.claims["test"]
     labels, conf, evid, table = res["_labels"], res["_conf"], res["_evid"], res["_table"]
+    if final:
+        check_reproduces(read_jsonl(require_output(cfg, "improve", "predictions_after.jsonl")), test, labels, ec["max_label_differences"], log)
 
     # oracle substitution: same verifier, same fitted thresholds / T / tau, annotated evidence
     oracle_ev = oracle_evidence(test, eng.texts, eng.pages, eng.run("bm25", "test"), 5, 2, cfg["seed"])
@@ -157,7 +201,7 @@ def main(argv=None) -> int:
           f"probability >= {ec['annotation_flag_prob']}). In all wrong predictions: {sum(w['possible_annotation_gap'] for w in wrong):,}.\n")
     out_tables = resolve(cfg["paths"]["outputs_dir"]) / "tables"
     out_tables.mkdir(parents=True, exist_ok=True)
-    (out_tables / "errors.md").write_text(md, encoding="utf-8")
+    (out_tables / f"errors{suffix}.md").write_text(md, encoding="utf-8")
     log.info("\n" + md)
 
     # examples file for the report
@@ -172,11 +216,19 @@ def main(argv=None) -> int:
             ex_lines.append("\nAnnotated evidence:")
             ex_lines += [f"- ({readable_title(e['page'])}, {e['sent']}) {e['text'][:200]}" for e in w["gold_evidence"]]
         ex_lines.append("")
-    analysis_dir = resolve(cfg["paths"]["outputs_dir"]) / "analysis"
+    analysis_dir = resolve(cfg["paths"]["outputs_dir"]) / f"analysis{suffix}"
     analysis_dir.mkdir(parents=True, exist_ok=True)
     (analysis_dir / "errors_examples.md").write_text("\n".join(ex_lines), encoding="utf-8")
     write_jsonl(sample, analysis_dir / "errors_examples.jsonl")
-    save_json({"best": best, "n_test": len(test), "n_wrong": len(wrong), "sample_counts": dict(counts), "all_counts": dict(all_counts),
+    extra = {}
+    if final:
+        before_path = require_output(cfg, "analysis", "metrics.json")
+        stages = stages_before_after(json.loads(before_path.read_text(encoding="utf-8")), all_counts, len(wrong), len(test))
+        sources, extra["sources"] = compare_sources(eng, best, res, ec["compare_sources"])
+        (out_tables / "errors_before_after.md").write_text(stages, encoding="utf-8")
+        (out_tables / "retrieval_final.md").write_text(sources, encoding="utf-8")
+        log.info("\n" + stages + "\n" + sources)
+    save_json({**extra, "params": res["params"], "best": best, "n_test": len(test), "n_wrong": len(wrong), "sample_counts": dict(counts), "all_counts": dict(all_counts),
                "n_flagged_sample": len(flagged), "n_flagged_all": sum(w["possible_annotation_gap"] for w in wrong),
                "oracle_accuracy": float(np.mean([INDEX_OF[c["label"]] == l for c, l in zip(test, oracle_labels)]))},
               analysis_dir / "metrics.json")

@@ -1,0 +1,19 @@
+# Error analysis of the final system (verifier fine-tuned on FEVER), run by notebook 10. Same method as errors.yaml.
+# Needs the outputs of notebooks 02, 04, 05, 07 (the "before" error analysis) and 09 (model, NLI cache, predictions).
+base: errors.yaml
+run_name: analysis_final
+
+verifiers:
+  fever42: {kind: nli, model: models/roberta_fever_seed42, label: RoBERTa-large fine-tuned on FEVER, max_length: 384, batch_size: 32}
+
+final_system:                # adopted on validation in notebook 09
+  source: chain
+  k: 5
+  verifier: fever42
+  aggregation: concat        # the 5 sentences are read together
+  calibration: true          # temperature scaling
+  decision: argmax           # the label is the most probable class, no thresholds
+
+errors:
+  max_label_differences: 0.005   # must reproduce notebook 09 (a few fp16 borderline labels may differ)
+  compare_sources: [bm25, dense_ft, hybrid, rerank]   # evidence for the final verifier, compared with the chain

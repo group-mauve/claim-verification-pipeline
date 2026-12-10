@@ -21,7 +21,9 @@ The training, the choice of epoch, the temperature and the decision to adopt use
 | # | Change | Claims | Label accuracy | Macro-F1 | FEVER score | ECE | Adopted? |
 |---|---|---|---|---|---|---|---|
 | 0 | Baseline (notebook 07) | 5,000 | 0.6944 | 0.6919 | 0.6576 | 0.1868 | – |
-| 1 | Verifier fine-tuned on FEVER + temperature scaling (notebook 09) | 5,000 | not run yet | not run yet | not run yet | not run yet | not run yet |
+| 0 | Baseline, same settings | all 19,998 | 0.6961 | 0.6936 | 0.6604 | 0.1805 | – |
+| 1 | Verifier fine-tuned on FEVER + temperature scaling (notebook 09) | 5,000 | 0.7898 | 0.7872 | 0.7474 | 0.0437 | yes |
+| 1 | Same | all 19,998 | 0.7906 | 0.7880 | 0.7508 | 0.0428 | yes |
 
 ### Change 1: verifier fine-tuned on FEVER
 
@@ -34,4 +36,56 @@ The training, the choice of epoch, the temperature and the decision to adopt use
 - **Risk we check for:** a trained model may guess from the claim's wording. Notebook 09 tests this with another claim's
   evidence, and on claims the claim-only model gets wrong.
 - **Code:** `src/verify/finetune_nli.py`, `src/experiments/improve.py`, `configs/improve.yaml`, `notebooks/09_improve_verifier.ipynb`.
-- **Results:** to be copied from `outputs/tables/improvements.md`.
+
+#### Results (Kaggle, notebook 09, commit `ce709cb`)
+
+**Decision on validation:** macro-F1 0.6814 → 0.8153 and FEVER score 0.6750 → 0.7845, so the change is adopted.
+The recomputed baseline gives the same label as notebook 07 on 5,000 of 5,000 claims.
+
+Step by step. Every row reads the same 5 sentences per claim:
+
+| Claims | System | Label accuracy | Macro-F1 | FEVER score | ECE | F1 S / R / NEI | Wrong label | Right label, evidence incomplete |
+|---|---|---|---|---|---|---|---|---|
+| 5,000 | Before | 0.6944 | 0.6919 | 0.6576 | 0.1868 | 0.808 / 0.673 / 0.595 | 1,528 | 184 |
+| 5,000 | Step 1: verifier fine-tuned | 0.7898 | 0.7872 | 0.7474 | 0.1212 | 0.860 / 0.796 / 0.705 | 1,051 | 212 |
+| 5,000 | Step 2: + temperature scaling | 0.7898 | 0.7872 | 0.7474 | 0.0437 | 0.860 / 0.796 / 0.705 | 1,051 | 212 |
+| all 19,998 | Before | 0.6961 | 0.6936 | 0.6604 | 0.1805 | 0.803 / 0.683 / 0.595 | 6,077 | 714 |
+| all 19,998 | Step 1: verifier fine-tuned | 0.7906 | 0.7880 | 0.7508 | 0.1205 | 0.856 / 0.801 / 0.707 | 4,187 | 796 |
+| all 19,998 | Step 2: + temperature scaling | 0.7906 | 0.7880 | 0.7508 | 0.0428 | 0.856 / 0.801 / 0.707 | 4,187 | 796 |
+
+Change, 95% paired bootstrap interval, and standard deviation over two fine-tuning seeds (42 and 43). All are real by rule 4:
+
+| Claims | Metric | Change | 95% interval | Seed std |
+|---|---|---|---|---|
+| 5,000 | Label accuracy | +0.0954 | +0.0830 to +0.1078 | 0.0004 |
+| 5,000 | Macro-F1 | +0.0953 | +0.0828 to +0.1078 | 0.0008 |
+| 5,000 | FEVER score | +0.0898 | +0.0782 to +0.1018 | 0.0024 |
+| all 19,998 | Label accuracy | +0.0945 | +0.0882 to +0.1012 | 0.0021 |
+| all 19,998 | Macro-F1 | +0.0944 | +0.0880 to +0.1009 | 0.0026 |
+| all 19,998 | FEVER score | +0.0904 | +0.0843 to +0.0966 | 0.0034 |
+
+We report seed 42 everywhere. Seed 43 gives FEVER score 0.7440 on the 5,000 claims and 0.7461 on all claims.
+
+**Claims fixed and broken** (FEVER-correct before against after):
+
+| Claims | Fixed | Broken | SUPPORTS | REFUTES | NOT ENOUGH INFO |
+|---|---|---|---|---|---|
+| 5,000 | 730 | 281 | 160 / 29 | 241 / 100 | 329 / 152 |
+| all 19,998 | 2,842 | 1,034 | 670 / 113 | 895 / 356 | 1,277 / 565 |
+
+**Does the new verifier read the evidence?** (5,000 claims)
+
+| Check | Before | After |
+|---|---|---|
+| NOT ENOUGH INFO answers when shown another claim's evidence (higher is better) | 97.9% | 91.2% |
+| Accuracy on claims the claim-only model gets wrong | 52.3% | 57.5% |
+| Macro-F1 above the claim-only model (0.6274) | +0.0645 | +0.1598 |
+
+#### What we conclude
+
+- The gain is large and holds on both claim sets, for all three labels and for both seeds.
+- **One check got worse.** With another claim's evidence, the new verifier still answers SUPPORTS or REFUTES on 8.8% of claims
+  (before: 2.1%). So it sometimes answers from the claim's wording or from what it learned in training.
+- Retrieval did not change. More claims now have the right label but incomplete evidence (184 → 212 on the 5,000 claims),
+  because the new verifier gets more labels right.
+- The ablations, error analysis and demo (notebooks 07 and 08) describe the **baseline**, not the new verifier.

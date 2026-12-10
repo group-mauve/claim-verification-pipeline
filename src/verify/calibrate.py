@@ -61,6 +61,17 @@ def fit_temperature(z: np.ndarray, y: np.ndarray) -> float:
     return float(np.exp(res.x))
 
 
+def fit_temperature_balanced(z: np.ndarray, y: np.ndarray) -> float:
+    """T minimising the validation NLL averaged per class, so each class counts equally."""
+    from scipy.optimize import minimize_scalar
+
+    def loss(lt: float) -> float:
+        logp = np.log(np.clip(softmax(z / np.exp(lt))[np.arange(len(y)), y], 1e-12, None))
+        return float(-np.mean([logp[y == k].mean() for k in np.unique(y)]))
+
+    return float(np.exp(minimize_scalar(loss, bounds=(-3.0, 3.0), method="bounded").x))
+
+
 def confidence(P: np.ndarray, labels: np.ndarray) -> np.ndarray:
     return P[np.arange(len(labels)), labels]
 
@@ -102,9 +113,20 @@ def calibrate(val_agg: dict, val_gold: np.ndarray, grid: list[float], taus) -> d
 
 def apply(agg: dict, params: dict, use_tau: bool = True) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """(final labels, calibrated confidence, labels before abstention) for one split."""
+    if params.get("decision") == "argmax":
+        labels = agg["P"].argmax(1)
+        return labels, confidence(softmax(claim_logits(agg["P"]) / params["T"]), labels), labels
     labels = rule_labels(agg["max_pe"], agg["max_pc"], params["theta_e"], params["theta_c"])
     conf = confidence(softmax(claim_logits(agg["P"]) / params["T"]), labels)
     return (abstain(labels, conf, params["tau"]) if use_tau else labels), conf, labels
+
+
+def decide_argmax(agg_val: dict, gold_val: np.ndarray, agg_test: dict) -> tuple:
+    """Decision of the fine-tuned verifier: the most probable class, no thresholds. Only T is fitted (on validation).
+    Returns (labels, calibrated confidence, params), like src/pipeline.decide."""
+    params = {"decision": "argmax", "T": fit_temperature_balanced(claim_logits(agg_val["P"]), gold_val), "theta_e": None, "theta_c": None, "tau": None}
+    labels, conf, _ = apply(agg_test, params)
+    return labels, conf, params
 
 
 # --------------------------------------------------------------------------- plots

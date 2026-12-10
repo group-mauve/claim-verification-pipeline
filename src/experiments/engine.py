@@ -8,7 +8,8 @@ A setting is a small dict, e.g.
 - verifier: a key of cfg["verifiers"] (NLI cross-encoder or LLM);
 - aggregation: "rule" = one NLI call per sentence + the max/min rule, "concat" = one call on all sentences
   joined (an LLM always reads the joined evidence);
-- calibration: temperature scaling + NEI when unsure (Prompt 13).
+- calibration: temperature scaling + NEI when unsure (Prompt 13);
+- decision (optional): "argmax" = the label is the most probable class, only T is fitted (fine-tuned verifier).
 Everything tunable is fitted on validation and applied once to test (src/pipeline.decide). NLI logits come
 from the NLI cache, so only (claim, sentence) pairs never scored before need a GPU.
 """
@@ -25,6 +26,7 @@ from src.pipeline import decide, end_to_end_metrics, predictions
 from src.retrieval.common import (
     evaluate_run,
     find_corpus_dir,
+    find_model_dir,
     find_output,
     find_splits_dir,
     load_claims,
@@ -35,6 +37,7 @@ from src.retrieval.common import (
     sentence_lookup,
 )
 from src.utils import read_jsonl
+from src.verify.calibrate import decide_argmax
 from src.verify.evidence import (
     NLICache,
     NLIScorer,
@@ -105,7 +108,7 @@ class Engine:
         if verifier not in self._caches:
             v = self.cfg["verifiers"][verifier]
             cls = LLMScorer if v["kind"] == "llm" else NLIScorer
-            self._caches[verifier] = NLICache(self.cfg, cls(v["model"], v.get("fp16", True), v["max_length"], v["batch_size"], self.log), self.log)
+            self._caches[verifier] = NLICache(self.cfg, cls(find_model_dir(self.cfg, v["model"]), v.get("fp16", True), v["max_length"], v["batch_size"], self.log), self.log)
         return self._caches[verifier]
 
     def table(self, evid: dict, claims: list[dict], verifier: str, aggregation: str):
@@ -135,13 +138,19 @@ class Engine:
                "test": self.table(ev["test"], test, setting["verifier"], setting["aggregation"])}
         agg = {"val": aggregate(tab["val"], val), "test": aggregate(tab["test"], test)}
         gold_val = gold_indices(val)
-        labels, conf, params = decide(agg["val"], gold_val, agg["test"], setting["calibration"], self.grid, self.taus)
+
+        def fit(split):
+            if setting.get("decision") == "argmax":
+                return decide_argmax(agg["val"], gold_val, agg[split])
+            return decide(agg["val"], gold_val, agg[split], setting["calibration"], self.grid, self.taus)
+
+        labels, conf, params = fit("test")
         preds = predictions(test, labels, ev["test"])
         out = {"setting": dict(setting), "n_test": len(test), "n_val": len(val), **end_to_end_metrics(preds, labels, conf, test, self.log),
                "params": params}
 
         # validation scores (used only to choose the best configuration)
-        val_labels, _, _ = decide(agg["val"], gold_val, agg["val"], setting["calibration"], self.grid, self.taus)
+        val_labels, _, _ = fit("val")
         from src.verify.evidence import macro_f1_idx
 
         out["val_macro_f1"] = macro_f1_idx(gold_val, val_labels)
@@ -168,4 +177,4 @@ class Engine:
 def describe(setting: dict) -> str:
     s = setting
     return (f"{s['source']} top-{s.get('k', 5)} | {s['verifier']} {s['aggregation']} | "
-            f"calibration {'on' if s['calibration'] else 'off'}")
+            f"calibration {'on' if s['calibration'] else 'off'}" + (" | most probable class" if s.get("decision") == "argmax" else ""))

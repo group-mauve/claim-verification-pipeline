@@ -1,0 +1,14 @@
+# Demo of the final system (verifier fine-tuned on FEVER), run by notebook 10 after errors_final.yaml.
+# Writes outputs/demo/cache.json, like demo.yaml.
+base: demo.yaml
+
+verifiers:
+  fever42: {kind: nli, model: models/roberta_fever_seed42, label: RoBERTa-large fine-tuned on FEVER, max_length: 384, batch_size: 32}
+
+final_system:                # adopted on validation in notebook 09
+  source: chain
+  k: 5
+  verifier: fever42
+  aggregation: concat        # the 5 sentences are read together
+  calibration: true          # temperature scaling
+  decision: argmax           # the label is the most probable class, no thresholds

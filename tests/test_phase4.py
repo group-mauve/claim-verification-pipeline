@@ -5,9 +5,12 @@ Phase 3 outputs. The end-to-end run loads the real configs/*.yaml and only swaps
 missing from a config fails here and not on Kaggle.
 """
 import json
+import logging
+import re
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.analysis.errors import attribute, stratified_sample
 from src.experiments.ablations import takeaway
@@ -216,3 +219,57 @@ def test_phase4_end_to_end(tiny, monkeypatch):
     assert failure["diagnosis"] and "Stage blamed" in failure["diagnosis"]
     assert len(cache["live_check"]) == len(cache["entries"]) and all("timings_s" in r for r in cache["live_check"])
     assert DM.find_cache(root) == out / "demo" / "cache.json"
+
+    # ---- Notebook 10: the same scripts on the final system (fine-tuned verifier, joined evidence, most probable class)
+    from src.utils import write_jsonl
+
+    class Tuned(FakeNLIScorer):
+        """Knows the tiny corpus's rule: topic number 1 mod 3 = REFUTES."""
+
+        def logits(self, premises, hypotheses):
+            z = super().logits(premises, hypotheses)
+            for i, h in enumerate(hypotheses):
+                if "fever42" in self.name and "topic" in h and int(re.search(r"topic(\d+)", h).group(1)) % 3 == 1:
+                    z[i] = [0, 4, 0]
+            return z
+
+    monkeypatch.setattr(EN, "NLIScorer", Tuned)
+    monkeypatch.setattr(EV, "NLIScorer", Tuned)
+    model = root / "models" / "fever42"
+    model.mkdir()
+    ef = load_config("configs/errors_final.yaml")
+    ef["verifiers"]["fever42"]["model"], ef["pipeline"] = str(model), ab["pipeline"]
+    ef["errors"]["n_sample"] = 6
+    ef.pop("paths")
+    ef_path = write_cfg("ef", ef)
+    r = EN.Engine(load_config(ef_path), logging.getLogger("t")).evaluate(ef["final_system"], keep=True)
+    assert np.array_equal(r["_labels"], r["_agg"]["P"].argmax(1)) and r["params"]["decision"] == "argmax"
+    write_jsonl(r["_preds"], out / "improve" / "predictions_after.jsonl")
+    write_jsonl([{"id": i, "predicted_label": l} for i, l in saved.items()], out / "improve" / "predictions_before.jsonl")
+    before_bytes = (out / "analysis" / "metrics.json").read_bytes(), (out / "tables" / "errors.md").read_bytes()
+    assert ER.main(["--config", ef_path]) == 0
+    assert before_bytes == ((out / "analysis" / "metrics.json").read_bytes(), (out / "tables" / "errors.md").read_bytes())
+    fm = json.loads((out / "analysis_final" / "metrics.json").read_text())
+    assert fm["n_wrong"] == int((~r["_correct"]).sum()) and [s["source"] for s in fm["sources"]] == ["bm25", "dense_ft", "hybrid", "rerank", "chain"]
+    assert f"| {em['n_wrong']:,} | {fm['n_wrong']:,} |" in (out / "tables" / "errors_before_after.md").read_text(encoding="utf-8")
+
+    df = load_config("configs/demo_final.yaml")
+    df["verifiers"]["fever42"]["model"], df["pipeline"], df["live"] = str(model), ab["pipeline"], dm["live"]
+    df.pop("paths")
+    assert DM.main(["--config", write_cfg("df", df), "--live-check"]) == 0
+    cache = json.loads((out / "demo" / "cache.json").read_text(encoding="utf-8"))
+    after = {p["id"]: p["predicted_label"] for p in r["_preds"]}
+    assert cache["params"]["decision"] == "argmax" and cache["entries"]
+    for e in cache["entries"]:
+        assert e["verdict"]["label"] == after[e["id"]] and e["label_before"] == saved[e["id"]]
+        shown = []
+        DM.show(e, display=shown.append)
+        assert "All sentences read together" in shown[3] and "θ" not in shown[4] and "before fine-tuning answered" in shown[4]
+        if e["kind"] == DM.FIXED:
+            assert e["label_before"] != e["gold_label"] == e["verdict"]["label"]
+    assert all(x["same_label"] for x in cache["live_check"] if x["hop1_overlap_of_5"] == 5)
+
+    # labels that differ from notebook 09 stop the analysis
+    write_jsonl([{**p, "predicted_label": "x"} for p in r["_preds"]], out / "improve" / "predictions_after.jsonl")
+    with pytest.raises(AssertionError, match="does not reproduce"):
+        ER.main(["--config", ef_path])

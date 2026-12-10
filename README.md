@@ -12,6 +12,7 @@ each evidence sentence it used. Data: FEVER 1.0 and HotpotQA (distractor dev). R
 | 2 · Baselines (M1, M2) | 5–7 | done on Kaggle (results below) |
 | 3 · Pipeline v1 (M2, M3, M4; M1 integrates) | 8–14 | done on Kaggle (results below) |
 | 4 · Improvements, ablations, errors | 15–18 | done: 15–17 on Kaggle (results below), 18 drafted in `docs/contributions.md` |
+| Improvement round | after 18 | done on Kaggle (notebook 09): FEVER score 0.6576 → 0.7474 on the 5k subset, 0.6604 → 0.7508 on all dev claims |
 | 5 · Demo, report, viva | 19–21 | 19: demo cache built and checked on Kaggle (notebook 08); 20: report drafted in `docs/report.md` and `docs/report.docx`, members to fill the marked fields; 21: to do |
 
 ## Repository layout
@@ -56,6 +57,7 @@ notebooks/06_verify_pipeline.ipynb  Prompts 12-14 (GPU)
 notebooks/07_ablations_errors.ipynb Prompts 15-17 (GPU)
 notebooks/08_demo_cache.ipynb  Prompt 19: builds the demo cache, live check, try your own claim (GPU)
 notebooks/09_improve_verifier.ipynb  improvement: trains the verifier, before / after (GPU)
+notebooks/10_final_system.ipynb  error analysis and demo with the fine-tuned verifier (GPU)
 notebooks/demo.ipynb       Prompt 19: the demo, offline from the cache (no GPU, no Internet)
 configs/pipeline_*.yaml    one file per pipeline row; pipeline_base.yaml lists the table rows
 data/README.md             data sources, file layout, Kaggle Dataset upload steps
@@ -272,6 +274,32 @@ python -m src.verify.finetune_nli   --config configs/improve.yaml --seed 43   # 
 python -m src.experiments.improve   --config configs/improve.yaml             # before / after table
 ```
 
+### Improvement results (Kaggle, notebook 09)
+
+Same corpus, retrieval and 5 evidence sentences per claim; only the verifier changes. Adopted on validation
+(macro-F1 0.6814 → 0.8153, FEVER score 0.6750 → 0.7845).
+
+| Test claims | System | Label accuracy | Macro-F1 | FEVER score | ECE |
+|---|---|---|---|---|---|
+| 5k subset | before | 0.6944 | 0.6919 | 0.6576 | 0.1868 |
+| 5k subset | after | 0.7898 | 0.7872 | 0.7474 | 0.0437 |
+| all 19,998 | before | 0.6961 | 0.6936 | 0.6604 | 0.1805 |
+| all 19,998 | after | 0.7906 | 0.7880 | 0.7508 | 0.0428 |
+
+The accuracy, macro-F1 and FEVER score gains are real differences (bootstrap and two seeds). One check got worse: shown another claim's evidence, the new
+verifier answers NOT ENOUGH INFO on 91.2% of claims, against 97.9% before. The Phase 4 ablations and error analysis and
+the Phase 5 demo describe the system **before** this change.
+
+### Final system: error analysis and demo
+
+`10_final_system.ipynb` (GPU T4, Internet on; inputs: `fever-corpus-v1`, outputs of 02, 04, 05, 07 and 09) repeats the
+error analysis and rebuilds the demo with the fine-tuned verifier. It uses the scripts of notebooks 07 and 08 with another
+config. It is a separate notebook because 09 reads the output of 07, so 07 cannot read the model trained in 09.
+```
+python -m src.analysis.errors --config configs/errors_final.yaml             # also: failures before / after, retrieval methods
+python -m src.demo            --config configs/demo_final.yaml --live-check  # outputs/demo/cache.json
+```
+
 ## NLI checkpoints and FEVER leakage (Prompt 12)
 
 | Checkpoint | Fine-tuned on (model card) | Trained on FEVER? |
@@ -280,7 +308,8 @@ python -m src.experiments.improve   --config configs/improve.yaml             # 
 | `roberta-large-mnli` (comparison) | MultiNLI | No |
 | `cross-encoder/ms-marco-MiniLM-L-6-v2` (reranker) | MS MARCO passage ranking | No |
 
-Neither NLI model saw FEVER claims or labels, so there is no label leakage. Their pre-training text includes
+As downloaded, neither NLI model saw FEVER claims or labels, so there is no label leakage. The improvement round then
+fine-tunes `roberta-large-mnli` on our own train split only, without the 111 claims whose text also appears in validation or test. Their pre-training text includes
 English Wikipedia, so the models may have seen the evidence sentences themselves (not the claims). Checkpoints
 such as `ynie/roberta-large-snli_mnli_fever_anli` were trained on FEVER-NLI and are avoided for that reason.
 
@@ -295,6 +324,8 @@ such as `ynie/roberta-large-snli_mnli_fever_anli` were trained on FEVER-NLI and 
   `cross-encoder/nli-deberta-v3-base`, `roberta-large-mnli`, spaCy `en_core_web_sm` (Phase 3);
   `microsoft/deberta-v3-base` (claim-only baseline), `Qwen/Qwen2.5-1.5B-Instruct` (optional LLM verifier) (Phase 4).
 - Fine-tuning: 1 epoch, batch 128, learning rate 2e-5, 10% warmup, fp16, max 128 tokens, seed 42 (43 and 44 for noise).
+- Fine-tuned verifier (improvement): `roberta-large-mnli`, 29,889 train claims, 2 epochs, batch 16, learning rate 1e-5,
+  max 384 tokens, class-weighted loss, seed 42 (43 for noise). About 45 minutes per seed on a T4.
 - Claim-only transformer: 1 epoch, batch 32, learning rate 2e-5, 10% warmup, max 64 tokens, seed 42.
 
 ## Design choice to explain in the viva
