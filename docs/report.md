@@ -6,7 +6,7 @@ Atul Chandrakant Kulkarni · Samir Subhash Inamdar · Mangesh Subhash Dixit
 
 Executive Post-Graduate Diploma in AI & Data Science, C-MInDS, IIT Bombay
 
-Code: https://github.com/group-mauve/claim-verification-pipeline
+Code: https://github.com/group-mauve/claim-verification-pipeline/tree/version-1
 
 ## Summary
 
