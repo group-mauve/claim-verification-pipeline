@@ -1,4 +1,4 @@
-# Improvement after the first submission-ready version: verifier fine-tuned on FEVER (owner M4). Needs a GPU.
+# Improvement after the first submission-ready version: verifier fine-tuned on FEVER (owner M1). Needs a GPU.
 # Used by src/verify/finetune_nli.py (training) and src/experiments/improve.py (before / after table).
 base: experiments_base.yaml
 run_name: improve

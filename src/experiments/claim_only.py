@@ -1,4 +1,4 @@
-"""Prompt 15 (M4): claim-only baseline, a bias check.
+"""Prompt 15 (M2): claim-only baseline, a bias check.
 
 Run (GPU session):
     python -m src.experiments.claim_only --config configs/claim_only.yaml

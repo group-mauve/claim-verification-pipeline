@@ -1,4 +1,4 @@
-# Prompt 13: temperature scaling and "NEI when unsure" (owner M4). Uses the NLI cache of Prompt 12.
+# Prompt 13: temperature scaling and "NEI when unsure" (owner M3). Uses the NLI cache of Prompt 12.
 run_name: calibration
 seed: 42
 test_subset: full

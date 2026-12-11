@@ -10,7 +10,7 @@ each evidence sentence it used. Data: FEVER 1.0 and HotpotQA (distractor dev). R
 |---|---|---|
 | 1 · Data and evaluation harness (M1) | 1–4 | done on Kaggle: all counts verified, corpus 50,000 pages / 308,328 sentences, 100% S/R evidence coverage |
 | 2 · Baselines (M1, M2) | 5–7 | done on Kaggle (results below) |
-| 3 · Pipeline v1 (M2, M3, M4; M1 integrates) | 8–14 | done on Kaggle (results below) |
+| 3 · Pipeline v1 (M2, M3; M1 integrates) | 8–14 | done on Kaggle (results below) |
 | 4 · Improvements, ablations, errors | 15–18 | done: 15–17 on Kaggle (results below), 18 drafted in `docs/contributions.md` |
 | Improvement round | after 18 | done on Kaggle (notebook 09): FEVER score 0.6576 → 0.7474 on the 5k subset, 0.6604 → 0.7508 on all dev claims |
 | 5 · Demo, report, viva | 19–21 | 19: demo cache of the final system built and checked on Kaggle (notebook 10; notebook 08 built the earlier one); 20: report drafted in `docs/report.md` and `docs/report.docx`, members to fill the marked fields; 21: to do |
@@ -61,7 +61,7 @@ notebooks/10_final_system.ipynb  error analysis and demo with the fine-tuned ver
 notebooks/demo.ipynb       Prompt 19: the demo, offline from the cache (no GPU, no Internet)
 configs/pipeline_*.yaml    one file per pipeline row; pipeline_base.yaml lists the table rows
 data/README.md             data sources, file layout, Kaggle Dataset upload steps
-docs/contributions.md      Prompt 18: individual contribution summaries (M1-M4)
+docs/contributions.md      Prompt 18: individual contribution summaries (M1-M3)
 docs/improvement_log.md    every change after the first complete version, with results before and after
 docs/report.md, report.docx  Prompt 20: project report (figures in docs/figures/)
 outputs/<run_name>/<step>/ run.log, config_used.yaml, metrics.json for every script run

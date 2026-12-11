@@ -1,4 +1,4 @@
-"""Before / after comparison for the fine-tuned verifier (M4; M1 integrates).
+"""Before / after comparison for the fine-tuned verifier (M1).
 
 Run (after src.verify.finetune_nli; needs the outputs of notebooks 02, 04, 05, 07):
     python -m src.experiments.improve --config configs/improve.yaml

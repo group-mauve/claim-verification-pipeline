@@ -1,4 +1,4 @@
-# Prompt 12: NLI verifier and aggregation (owner M4). Needs a GPU.
+# Prompt 12: NLI verifier and aggregation (owner M3). Needs a GPU.
 run_name: verify
 seed: 42
 test_subset: full

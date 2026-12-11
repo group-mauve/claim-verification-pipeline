@@ -1,4 +1,4 @@
-# Prompt 15: claim-only baseline, a bias check (owner M4). Needs a GPU for the transformer.
+# Prompt 15: claim-only baseline, a bias check (owner M2). Needs a GPU for the transformer.
 run_name: claim_only
 seed: 42
 test_subset: full

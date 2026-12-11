@@ -1,4 +1,4 @@
-"""Prompt 13 (M4): calibration and "NOT ENOUGH INFO when unsure".
+"""Prompt 13 (M3): calibration and "NOT ENOUGH INFO when unsure".
 
 Run (after Prompt 12; uses the cached NLI logits, so a GPU is only needed for pairs not yet scored):
     python -m src.verify.calibrate --config configs/calibrate.yaml

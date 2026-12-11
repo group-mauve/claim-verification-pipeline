@@ -1,4 +1,4 @@
-"""Prompt 12 (M4): NLI verifier and aggregation.
+"""Prompt 12 (M3): NLI verifier and aggregation.
 
 Run (GPU session, after Prompts 9 and 11):
     python -m src.verify.nli --config configs/nli.yaml

@@ -1,4 +1,4 @@
-"""Improvement step (M4): fine-tune the NLI verifier on FEVER.
+"""Improvement step (M1): fine-tune the NLI verifier on FEVER.
 
 Run (GPU session, after Phase 3):
     python -m src.verify.finetune_nli --config configs/improve.yaml              # seed 42

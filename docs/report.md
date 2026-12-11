@@ -2,7 +2,7 @@
 
 **Project report · Group Mauve**
 
-Atul Chandrakant Kulkarni · Mangesh Subhash Dixit · Nikhil Japtiwale · Samir Subhash Inamdar
+Atul Chandrakant Kulkarni · Samir Subhash Inamdar · Mangesh Subhash Dixit
 
 Executive Post-Graduate Diploma in AI & Data Science, C-MInDS, IIT Bombay
 
@@ -326,38 +326,32 @@ Combining keyword and dense retrieval, then reranking, finds complete evidence f
 
 ## 12. Individual contributions
 
-[TEAM TO CONFIRM: match each name to a component, and edit each entry so that it describes only the work that member did.]
+The team began with four members. Nikhil Japtiwale left the project in December 2026 for personal reasons, and the remaining three members shared his component: the verifier, calibration and the bias check.
 
-### Member 1: data, evaluation, BM25 and integration
+[TEAM TO CONFIRM: edit each entry so that it describes only the work that member did.]
 
-**Name:** [NAME]
+### Member 1: data, evaluation, integration and the fine-tuned verifier
 
-- **Component:** data splits, the 50,000-page corpus, metric code, BM25, the end-to-end pipeline and the ablation runs.
-- **Result:** the corpus covers all annotated evidence, and the metric code matches the official FEVER scorer. BM25 reaches Recall@10 0.8267 at 3.85 ms per query.
+**Name:** Atul Chandrakant Kulkarni
+
+- **Component:** data splits, the 50,000-page corpus, metric code, BM25, the end-to-end pipeline, the ablations and error analysis, and fine-tuning the verifier on FEVER.
+- **Result:** the corpus covers all annotated evidence, and the metric code matches the official FEVER scorer. BM25 reaches Recall@10 0.8267 at 3.85 ms per query. Fine-tuning the verifier raises the FEVER score on all test claims from 0.6604 to 0.7508.
 - **Work done personally:** [MEMBER TO FILL]
 
-### Member 2: dense retrieval, fusion and reranking
+### Member 2: dense retrieval, fusion, reranking and the bias check
 
-**Name:** [NAME]
+**Name:** Samir Subhash Inamdar
 
-- **Component:** MiniLM encoding and fine-tuning, the DPR comparison, hybrid fusion and the cross-encoder reranker.
-- **Result:** Recall@10 rises from 0.8267 (BM25) to 0.9228, and MRR from 0.7220 to 0.8810.
+- **Component:** MiniLM encoding and fine-tuning, the DPR comparison, hybrid fusion, the cross-encoder reranker and the claim-only baselines.
+- **Result:** Recall@10 rises from 0.8267 (BM25) to 0.9228, and MRR from 0.7220 to 0.8810. The claim-only model reaches macro-F1 0.6274 on the 5k subset, which measures how much the wording alone reveals.
 - **Work done personally:** [MEMBER TO FILL]
 
-### Member 3: two-hop evidence chain
+### Member 3: two-hop evidence chain, verifier and calibration
 
-**Name:** [NAME]
+**Name:** Mangesh Subhash Dixit
 
-- **Component:** bridge entities, the second search, source tracking, the HotpotQA evaluation and the demonstration.
-- **Result:** HotpotQA supporting-fact F1 rises from 0.4218 to 0.4543. On FEVER there is no measurable gain.
-- **Work done personally:** [MEMBER TO FILL]
-
-### Member 4: verifier, calibration and bias check
-
-**Name:** [NAME]
-
-- **Component:** NLI scoring, the aggregation rule, fine-tuning the verifier on FEVER, temperature scaling and the claim-only baselines.
-- **Result:** on the 5k subset, fine-tuning raises macro-F1 from 0.6919 to 0.7872, against 0.6274 for the claim-only model. ECE falls from 0.1868 to 0.0437.
+- **Component:** bridge entities, the second search, source tracking, the HotpotQA evaluation, NLI scoring with the aggregation rule, temperature scaling and the demonstration.
+- **Result:** HotpotQA supporting-fact F1 rises from 0.4218 to 0.4543, with no measurable gain on FEVER. RoBERTa beats DeBERTa by 0.1213 macro-F1 in the earlier system. Temperature scaling lowers the final system's ECE from 0.1205 to 0.0428.
 - **Work done personally:** [MEMBER TO FILL]
 
 ## 13. Use of AI tools
@@ -369,9 +363,8 @@ We used Claude Code, an AI coding assistant, during this project. Working one ph
 | Member | Shareable conversation links |
 |---|---|
 | Atul Chandrakant Kulkarni | [LINKS] |
-| Mangesh Subhash Dixit | [LINKS] |
-| Nikhil Japtiwale | [LINKS] |
 | Samir Subhash Inamdar | [LINKS] |
+| Mangesh Subhash Dixit | [LINKS] |
 
 ## References and acknowledgements
 
