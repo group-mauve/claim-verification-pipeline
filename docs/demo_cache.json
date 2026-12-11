@@ -1,27 +1,24 @@
 {
-  "threshold_effect": {
-    "n_claims": 5000,
-    "n_wrong_label": 1528,
-    "blocked": 414,
-    "saved": 753
-  },
-  "config": "chain top-5 | roberta rule | calibration on",
+  "threshold_effect": null,
+  "config": "chain top-5 | fever42 concat | calibration on | most probable class",
   "best": {
     "source": "chain",
     "k": 5,
-    "verifier": "roberta",
-    "aggregation": "rule",
-    "calibration": true
+    "verifier": "fever42",
+    "aggregation": "concat",
+    "calibration": true,
+    "decision": "argmax"
   },
   "params": {
-    "theta_e": 0.85,
-    "theta_c": 0.99,
-    "T": 3.302874130469027,
-    "tau": 0.3
+    "decision": "argmax",
+    "T": 1.6156478136968626,
+    "theta_e": null,
+    "theta_c": null,
+    "tau": null
   },
   "chain_threshold": 0.8,
   "test_split": "test_5k",
-  "nli_model": "roberta-large-mnli",
+  "nli_model": "models/roberta_fever_seed42",
   "entries": [
     {
       "id": 156656,
@@ -208,73 +205,70 @@
         ]
       },
       "nli": {
-        "model": "roberta-large-mnli",
+        "model": "models/roberta_fever_seed42",
         "evidence_source": "chain",
         "rows": [
           {
             "page": "Melilla",
             "sent": 0,
-            "p_e": 0.9881,
-            "p_c": 0.0026,
-            "p_n": 0.0094,
+            "p_e": 0.9852,
+            "p_c": 0.0034,
+            "p_n": 0.0114,
             "gold": true
           },
           {
             "page": "Melilla_border_fence",
             "sent": 5,
-            "p_e": 0.9538,
-            "p_c": 0.0115,
-            "p_n": 0.0347,
+            "p_e": 0.7811,
+            "p_c": 0.0123,
+            "p_n": 0.2067,
             "gold": false
           },
           {
             "page": "Melilla_border_fence",
             "sent": 0,
-            "p_e": 0.9632,
-            "p_c": 0.0021,
-            "p_n": 0.0347,
+            "p_e": 0.7744,
+            "p_c": 0.0108,
+            "p_n": 0.2148,
             "gold": false
           },
           {
             "page": "Spain",
             "sent": 2,
-            "p_e": 0.9574,
-            "p_c": 0.0155,
-            "p_n": 0.0272,
+            "p_e": 0.9414,
+            "p_c": 0.007,
+            "p_n": 0.0517,
             "gold": false
           },
           {
             "page": "Melilla_border_fence",
             "sent": 2,
-            "p_e": 0.8995,
-            "p_c": 0.0067,
-            "p_n": 0.0938,
+            "p_e": 0.5458,
+            "p_c": 0.0109,
+            "p_n": 0.4433,
             "gold": false
           }
         ]
       },
       "verdict": {
+        "decision": "argmax",
         "label": "SUPPORTS",
         "raw_label": "SUPPORTS",
         "abstained": false,
-        "raw_confidence": 0.6542,
-        "confidence": 0.6542,
+        "raw_confidence": 0.9253,
+        "confidence": 0.9253,
         "P": [
-          0.9754,
-          0.0153,
-          0.0093
+          0.9883,
+          0.0028,
+          0.0088
         ],
         "P_calibrated": [
-          0.6542,
-          0.186,
-          0.1598
+          0.9253,
+          0.0248,
+          0.0499
         ],
-        "max_pe": 0.9881,
-        "max_pc": 0.0155,
-        "theta_e": 0.85,
-        "theta_c": 0.99,
-        "T": 3.3029,
-        "tau": 0.3,
+        "T": 1.6156,
+        "tau": null,
         "evidence": [
           [
             "Melilla",
@@ -302,6 +296,7 @@
       "diagnosis": null,
       "saved_prediction": "SUPPORTS",
       "grounded": true,
+      "label_before": "SUPPORTS",
       "hop2_role": null
     },
     {
@@ -489,73 +484,70 @@
         ]
       },
       "nli": {
-        "model": "roberta-large-mnli",
+        "model": "models/roberta_fever_seed42",
         "evidence_source": "chain",
         "rows": [
           {
             "page": "Heart",
             "sent": 19,
-            "p_e": 0.0033,
-            "p_c": 0.9941,
-            "p_n": 0.0026,
+            "p_e": 0.0086,
+            "p_c": 0.9829,
+            "p_n": 0.0084,
             "gold": true
           },
           {
             "page": "Tachycardia",
             "sent": 2,
-            "p_e": 0.0138,
-            "p_c": 0.1677,
-            "p_n": 0.8186,
+            "p_e": 0.0154,
+            "p_c": 0.0417,
+            "p_n": 0.9429,
             "gold": false
           },
           {
             "page": "Athletic_heart_syndrome",
             "sent": 0,
-            "p_e": 0.0024,
-            "p_c": 0.1583,
-            "p_n": 0.8393,
+            "p_e": 0.0035,
+            "p_c": 0.0885,
+            "p_n": 0.908,
             "gold": false
           },
           {
             "page": "Bradycardia",
             "sent": 6,
-            "p_e": 0.0036,
-            "p_c": 0.0969,
-            "p_n": 0.8996,
+            "p_e": 0.0044,
+            "p_c": 0.0451,
+            "p_n": 0.9505,
             "gold": false
           },
           {
             "page": "Athletic_heart_syndrome",
             "sent": 4,
-            "p_e": 0.0505,
-            "p_c": 0.0028,
-            "p_n": 0.9467,
+            "p_e": 0.0115,
+            "p_c": 0.0078,
+            "p_n": 0.9806,
             "gold": false
           }
         ]
       },
       "verdict": {
+        "decision": "argmax",
         "label": "REFUTES",
         "raw_label": "REFUTES",
         "abstained": false,
-        "raw_confidence": 0.6366,
-        "confidence": 0.6366,
+        "raw_confidence": 0.896,
+        "confidence": 0.896,
         "P": [
-          0.0482,
-          0.9493,
-          0.0025
+          0.0081,
+          0.9801,
+          0.0117
         ],
         "P_calibrated": [
-          0.2582,
-          0.6366,
-          0.1052
+          0.0462,
+          0.896,
+          0.0579
         ],
-        "max_pe": 0.0505,
-        "max_pc": 0.9941,
-        "theta_e": 0.85,
-        "theta_c": 0.99,
-        "T": 3.3029,
-        "tau": 0.3,
+        "T": 1.6156,
+        "tau": null,
         "evidence": [
           [
             "Heart",
@@ -583,122 +575,123 @@
       "diagnosis": null,
       "saved_prediction": "REFUTES",
       "grounded": true,
+      "label_before": "REFUTES",
       "hop2_role": null
     },
     {
-      "id": 191646,
+      "id": 20362,
       "kind": "NOT ENOUGH INFO",
-      "claim": "Ang Lee is the screenwriter for Star Wars Episode IV.",
+      "claim": "Absinthe is a liquor.",
       "gold_label": "NOT ENOUGH INFO",
       "gold_evidence": [],
       "bm25": [
         {
-          "page": "Ang_Lee",
+          "page": "Kübler_Absinthe",
           "sent": 0,
-          "score": 14.7524,
-          "text": "Ang Lee OBS -LRB- ; born October 23 , 1954 -RRB- is a Taiwanese film director , screenwriter and producer .",
+          "score": 7.8069,
+          "text": "Kübler Absinthe Superieure is a brand of absinthe , distilled in the Val-de-Travers region of Switzerland also known as the `` birthplace of absinthe '' .",
           "gold": false
         },
         {
-          "page": "Star_Wars-COLON-_Dark_Times",
-          "sent": 7,
-          "score": 12.6588,
-          "text": "The series is set in the Star Wars galaxy shortly after the events in Star Wars : Episode III -- Revenge of the Sith , and about 19 years before Star Wars Episode IV : A New Hope .",
+          "page": "La_Fée_Absinthe",
+          "sent": 4,
+          "score": 7.5767,
+          "text": "La Fée distil a range of six different absinthes : Parisienne , a traditional French style Verte -LRB- coloured/green -RRB- absinthe ; Blanche , a traditional Blanche -LRB- white/clear -RRB- style ; Bohemian , a modern , Czech style absinth ; La Fée X • S Suisse and La Fée X • S Française , which are two `` extra supérieure , '' wine-based absinthes ; and La Fée NV , a lower strength absinthe for `` modern drinking . ''",
           "gold": false
         },
         {
-          "page": "List_of_Star_Wars_filming_locations",
-          "sent": 17,
-          "score": 12.5412,
-          "text": "Star Wars Episode IV : A New Hope -LRB- 1977 -RRB-",
+          "page": "La_Fée_Absinthe",
+          "sent": 0,
+          "score": 7.4851,
+          "text": "La Fée Absinthe is a brand of absinthe ; it is a highly alcoholic , distilled spirit containing the herb wormwood -LRB- Artemisia absinthium -RRB- .",
           "gold": false
         },
         {
-          "page": "Dark_Times-COLON-_The_Path_to_Nowhere",
-          "sent": 2,
-          "score": 12.3637,
-          "text": "The series is set in the Star Wars universe shortly after the events in Star Wars : Episode III -- Revenge of the Sith , and about 19 years before Star Wars Episode IV : A New Hope .",
-          "gold": false
-        },
-        {
-          "page": "Darth_Maul_-LRB-comics-RRB-",
+          "page": "Kübler_Absinthe",
           "sent": 1,
-          "score": 12.2356,
-          "text": "The series is set in the Star Wars galaxy shortly before the Battle of Naboo in Star Wars : Episode I -- The Phantom Menace , and about 32 years before the Battle of Yavin in Star Wars Episode IV : A New Hope .",
+          "score": 7.4286,
+          "text": "Kübler Absinthe was first produced in 1863 and was the first brand to be sold legally in Switzerland after the national ban on absinthe was lifted in March , 2005 .",
+          "gold": false
+        },
+        {
+          "page": "Lucid_Absinthe",
+          "sent": 0,
+          "score": 7.373,
+          "text": "Lucid Absinthe Supérieure is the first genuine absinthe made with real Grande Wormwood to be legally available in the United States after the repeal of the 95-year ban .",
           "gold": false
         }
       ],
       "dense": [
         {
-          "page": "Ang_Lee",
+          "page": "Absinthe",
           "sent": 0,
-          "score": 0.7667,
-          "text": "Ang Lee OBS -LRB- ; born October 23 , 1954 -RRB- is a Taiwanese film director , screenwriter and producer .",
+          "score": 0.8408,
+          "text": "Absinthe -LRB- -LSB- ˈæbsɪnθ -RSB- or -LSB- ˈæbsænθ -RSB- French : -LSB- apsɛ̃t -RSB- -RRB- is historically described as a distilled , highly alcoholic -LRB- 45 -- 74 % ABV / 90 -- 148 U.S. proof -RRB- beverage .",
           "gold": false
         },
         {
-          "page": "Ang_Lee",
+          "page": "Absinthe",
           "sent": 4,
-          "score": 0.628,
-          "text": "Lee also deals with repressed , hidden emotions in many of his films , including Crouching Tiger , Hidden Dragon ; The Ice Storm ; Hulk ; and Brokeback Mountain .",
+          "score": 0.8252,
+          "text": "Although it is sometimes mistakenly referred to as a liqueur , absinthe is not traditionally bottled with added sugar ; it is therefore classified as a spirit .",
           "gold": false
         },
         {
-          "page": "Ang_Lee",
-          "sent": 5,
-          "score": 0.5876,
-          "text": "Lee 's work is known for its emotional charge , which critics believe is responsible for his success in offsetting cultural barriers and achieving international recognition .",
+          "page": "Absinthe",
+          "sent": 9,
+          "score": 0.8095,
+          "text": "It rose to great popularity as an alcoholic drink in late 19th - and early 20th-century France , particularly among Parisian artists and writers .",
           "gold": false
         },
         {
-          "page": "Lee_Daniels",
-          "sent": 5,
-          "score": 0.5874,
-          "text": "Daniels is also a co-creator , executive producer and director of the television series Empire and Star , which debuted in 2015 and 2016 , respectively .",
+          "page": "Absinthe",
+          "sent": 1,
+          "score": 0.7996,
+          "text": "It is an anise-flavoured spirit derived from botanicals , including the flowers and leaves of Artemisia absinthium -LRB- `` grand wormwood '' -RRB- , together with green anise , sweet fennel , and other medicinal and culinary herbs .",
           "gold": false
         },
         {
-          "page": "Ang_Lee",
-          "sent": 3,
-          "score": 0.5651,
-          "text": "Lee 's earlier films , such as The Wedding Banquet , Pushing Hands , and Eat Drink Man Woman explored the relationships and conflicts between tradition and modernity , Eastern and Western .",
+          "page": "Absinthe",
+          "sent": 15,
+          "score": 0.7712,
+          "text": "The chemical compound thujone , although present in the spirit in only trace amounts , was blamed for its alleged harmful effects .",
           "gold": false
         }
       ],
       "hybrid_rerank": [
         {
-          "page": "Ang_Lee",
+          "page": "Absinthe",
           "sent": 0,
-          "score": 5.3398,
-          "text": "Ang Lee OBS -LRB- ; born October 23 , 1954 -RRB- is a Taiwanese film director , screenwriter and producer .",
+          "score": 8.1016,
+          "text": "Absinthe -LRB- -LSB- ˈæbsɪnθ -RSB- or -LSB- ˈæbsænθ -RSB- French : -LSB- apsɛ̃t -RSB- -RRB- is historically described as a distilled , highly alcoholic -LRB- 45 -- 74 % ABV / 90 -- 148 U.S. proof -RRB- beverage .",
           "gold": false
         },
         {
-          "page": "Star_Wars_-LRB-film-RRB-",
+          "page": "Absinthe",
+          "sent": 5,
+          "score": 5.9609,
+          "text": "Absinthe is traditionally bottled at a high level of alcohol by volume , but it is normally diluted with water prior to being consumed .",
+          "gold": false
+        },
+        {
+          "page": "Absinthe",
+          "sent": 4,
+          "score": 5.4922,
+          "text": "Although it is sometimes mistakenly referred to as a liqueur , absinthe is not traditionally bottled with added sugar ; it is therefore classified as a spirit .",
+          "gold": false
+        },
+        {
+          "page": "La_Fée_Absinthe",
           "sent": 0,
-          "score": 3.1621,
-          "text": "Star Wars -LRB- later retitled Star Wars : Episode IV -- A New Hope -RRB- is a 1977 American epic space opera film written and directed by George Lucas .",
+          "score": 4.8359,
+          "text": "La Fée Absinthe is a brand of absinthe ; it is a highly alcoholic , distilled spirit containing the herb wormwood -LRB- Artemisia absinthium -RRB- .",
           "gold": false
         },
         {
-          "page": "Star_Wars-COLON-_Episode_III_–_Revenge_of_the_Sith",
-          "sent": 1,
-          "score": 2.1777,
-          "text": "It is the third installment of the Star Wars prequel trilogy and stars Ewan McGregor , Natalie Portman , Hayden Christensen , Ian McDiarmid , Samuel L. Jackson , Christopher Lee , Anthony Daniels , Kenny Baker , and Frank Oz .",
-          "gold": false
-        },
-        {
-          "page": "Drew_Kunin",
-          "sent": 7,
-          "score": 1.9561,
-          "text": "He often works with director Ang Lee .",
-          "gold": false
-        },
-        {
-          "page": "Star_Wars-COLON-_Episode_II_–_Attack_of_the_Clones",
-          "sent": 1,
-          "score": 1.3799,
-          "text": "It is the second installment of the Star Wars prequel trilogy , and stars Ewan McGregor , Natalie Portman , Hayden Christensen , Ian McDiarmid , Samuel L. Jackson , Christopher Lee , Temuera Morrison , Anthony Daniels , Kenny Baker , and Frank Oz .",
+          "page": "Absinthe",
+          "sent": 9,
+          "score": 4.3633,
+          "text": "It rose to great popularity as an alcoholic drink in late 19th - and early 20th-century France , particularly among Parisian artists and writers .",
           "gold": false
         }
       ],
@@ -707,150 +700,147 @@
         "missing_link": true,
         "bridges": [
           {
-            "entity": "Li (李)",
+            "entity": "distillation",
             "source": "link"
           },
           {
-            "entity": "film director",
+            "entity": "alcoholic beverage",
             "source": "link"
           }
         ],
         "items": [
           {
             "hop": 1,
-            "page_id": "Ang_Lee",
+            "page_id": "Absinthe",
             "sent_id": 0,
-            "text": "Ang Lee OBS -LRB- ; born October 23 , 1954 -RRB- is a Taiwanese film director , screenwriter and producer .",
-            "score": 5.339844,
+            "text": "Absinthe -LRB- -LSB- ˈæbsɪnθ -RSB- or -LSB- ˈæbsænθ -RSB- French : -LSB- apsɛ̃t -RSB- -RRB- is historically described as a distilled , highly alcoholic -LRB- 45 -- 74 % ABV / 90 -- 148 U.S. proof -RRB- beverage .",
+            "score": 8.101562,
             "bridge": null,
             "gold": false
           },
           {
             "hop": 1,
-            "page_id": "Star_Wars_-LRB-film-RRB-",
+            "page_id": "Absinthe",
+            "sent_id": 5,
+            "text": "Absinthe is traditionally bottled at a high level of alcohol by volume , but it is normally diluted with water prior to being consumed .",
+            "score": 5.960938,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "Absinthe",
+            "sent_id": 4,
+            "text": "Although it is sometimes mistakenly referred to as a liqueur , absinthe is not traditionally bottled with added sugar ; it is therefore classified as a spirit .",
+            "score": 5.492188,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "La_Fée_Absinthe",
             "sent_id": 0,
-            "text": "Star Wars -LRB- later retitled Star Wars : Episode IV -- A New Hope -RRB- is a 1977 American epic space opera film written and directed by George Lucas .",
-            "score": 3.162109,
+            "text": "La Fée Absinthe is a brand of absinthe ; it is a highly alcoholic , distilled spirit containing the herb wormwood -LRB- Artemisia absinthium -RRB- .",
+            "score": 4.835938,
             "bridge": null,
             "gold": false
           },
           {
             "hop": 1,
-            "page_id": "Star_Wars-COLON-_Episode_III_–_Revenge_of_the_Sith",
-            "sent_id": 1,
-            "text": "It is the third installment of the Star Wars prequel trilogy and stars Ewan McGregor , Natalie Portman , Hayden Christensen , Ian McDiarmid , Samuel L. Jackson , Christopher Lee , Anthony Daniels , Kenny Baker , and Frank Oz .",
-            "score": 2.177734,
-            "bridge": null,
-            "gold": false
-          },
-          {
-            "hop": 1,
-            "page_id": "Drew_Kunin",
-            "sent_id": 7,
-            "text": "He often works with director Ang Lee .",
-            "score": 1.956055,
-            "bridge": null,
-            "gold": false
-          },
-          {
-            "hop": 1,
-            "page_id": "Star_Wars-COLON-_Episode_II_–_Attack_of_the_Clones",
-            "sent_id": 1,
-            "text": "It is the second installment of the Star Wars prequel trilogy , and stars Ewan McGregor , Natalie Portman , Hayden Christensen , Ian McDiarmid , Samuel L. Jackson , Christopher Lee , Temuera Morrison , Anthony Daniels , Kenny Baker , and Frank Oz .",
-            "score": 1.379883,
+            "page_id": "Absinthe",
+            "sent_id": 9,
+            "text": "It rose to great popularity as an alcoholic drink in late 19th - and early 20th-century France , particularly among Parisian artists and writers .",
+            "score": 4.363281,
             "bridge": null,
             "gold": false
           }
         ]
       },
       "nli": {
-        "model": "roberta-large-mnli",
+        "model": "models/roberta_fever_seed42",
         "evidence_source": "chain",
         "rows": [
           {
-            "page": "Ang_Lee",
+            "page": "Absinthe",
             "sent": 0,
-            "p_e": 0.0012,
-            "p_c": 0.0042,
-            "p_n": 0.9946,
+            "p_e": 0.3717,
+            "p_c": 0.0262,
+            "p_n": 0.6021,
             "gold": false
           },
           {
-            "page": "Star_Wars_-LRB-film-RRB-",
+            "page": "Absinthe",
+            "sent": 5,
+            "p_e": 0.1223,
+            "p_c": 0.0144,
+            "p_n": 0.8632,
+            "gold": false
+          },
+          {
+            "page": "Absinthe",
+            "sent": 4,
+            "p_e": 0.0609,
+            "p_c": 0.5884,
+            "p_n": 0.3507,
+            "gold": false
+          },
+          {
+            "page": "La_Fée_Absinthe",
             "sent": 0,
-            "p_e": 0.0027,
-            "p_c": 0.9725,
-            "p_n": 0.0248,
+            "p_e": 0.8065,
+            "p_c": 0.0235,
+            "p_n": 0.17,
             "gold": false
           },
           {
-            "page": "Star_Wars-COLON-_Episode_III_–_Revenge_of_the_Sith",
-            "sent": 1,
-            "p_e": 0.0051,
-            "p_c": 0.5677,
-            "p_n": 0.4272,
-            "gold": false
-          },
-          {
-            "page": "Drew_Kunin",
-            "sent": 7,
-            "p_e": 0.0053,
-            "p_c": 0.8499,
-            "p_n": 0.1448,
-            "gold": false
-          },
-          {
-            "page": "Star_Wars-COLON-_Episode_II_–_Attack_of_the_Clones",
-            "sent": 1,
-            "p_e": 0.0045,
-            "p_c": 0.7583,
-            "p_n": 0.2372,
+            "page": "Absinthe",
+            "sent": 9,
+            "p_e": 0.1457,
+            "p_c": 0.0145,
+            "p_n": 0.8397,
             "gold": false
           }
         ]
       },
       "verdict": {
+        "decision": "argmax",
         "label": "NOT ENOUGH INFO",
         "raw_label": "NOT ENOUGH INFO",
         "abstained": false,
-        "raw_confidence": 0.2144,
-        "confidence": 0.2144,
+        "raw_confidence": 0.5344,
+        "confidence": 0.5344,
         "P": [
-          0.0053,
-          0.97,
-          0.0247
+          0.2722,
+          0.0843,
+          0.6435
         ],
         "P_calibrated": [
-          0.1344,
-          0.6512,
-          0.2144
+          0.3138,
+          0.1519,
+          0.5344
         ],
-        "max_pe": 0.0053,
-        "max_pc": 0.9725,
-        "theta_e": 0.85,
-        "theta_c": 0.99,
-        "T": 3.3029,
-        "tau": 0.3,
+        "T": 1.6156,
+        "tau": null,
         "evidence": [
           [
-            "Ang_Lee",
+            "Absinthe",
             0
           ],
           [
-            "Star_Wars_-LRB-film-RRB-",
+            "Absinthe",
+            5
+          ],
+          [
+            "Absinthe",
+            4
+          ],
+          [
+            "La_Fée_Absinthe",
             0
           ],
           [
-            "Star_Wars-COLON-_Episode_III_–_Revenge_of_the_Sith",
-            1
-          ],
-          [
-            "Drew_Kunin",
-            7
-          ],
-          [
-            "Star_Wars-COLON-_Episode_II_–_Attack_of_the_Clones",
-            1
+            "Absinthe",
+            9
           ]
         ],
         "fever_correct": true
@@ -858,6 +848,7 @@
       "diagnosis": null,
       "saved_prediction": "NOT ENOUGH INFO",
       "grounded": false,
+      "label_before": "SUPPORTS",
       "hop2_role": null
     },
     {
@@ -1065,73 +1056,70 @@
         ]
       },
       "nli": {
-        "model": "roberta-large-mnli",
+        "model": "models/roberta_fever_seed42",
         "evidence_source": "chain",
         "rows": [
           {
             "page": "Nassau,_Bahamas",
             "sent": 0,
-            "p_e": 0.5866,
-            "p_c": 0.2553,
-            "p_n": 0.1581,
+            "p_e": 0.0094,
+            "p_c": 0.7239,
+            "p_n": 0.2667,
             "gold": true
           },
           {
             "page": "Nassau,_Bahamas",
             "sent": 3,
-            "p_e": 0.9489,
-            "p_c": 0.0133,
-            "p_n": 0.0379,
+            "p_e": 0.0051,
+            "p_c": 0.9187,
+            "p_n": 0.0761,
             "gold": false
           },
           {
             "page": "The_Bahamas",
             "sent": 0,
-            "p_e": 0.0016,
-            "p_c": 0.9961,
-            "p_n": 0.0023,
+            "p_e": 0.0034,
+            "p_c": 0.9743,
+            "p_n": 0.0223,
             "gold": true
           },
           {
             "page": "Nassau,_Bahamas",
             "sent": 13,
-            "p_e": 0.8933,
-            "p_c": 0.0495,
-            "p_n": 0.0572,
+            "p_e": 0.009,
+            "p_c": 0.7931,
+            "p_n": 0.1979,
             "gold": false
           },
           {
             "page": "The_Bahamas",
             "sent": 2,
-            "p_e": 0.2076,
-            "p_c": 0.679,
-            "p_n": 0.1134,
+            "p_e": 0.0076,
+            "p_c": 0.9279,
+            "p_n": 0.0644,
             "gold": true
           }
         ]
       },
       "verdict": {
+        "decision": "argmax",
         "label": "REFUTES",
         "raw_label": "REFUTES",
         "abstained": false,
-        "raw_confidence": 0.4663,
-        "confidence": 0.4663,
+        "raw_confidence": 0.8571,
+        "confidence": 0.8571,
         "P": [
-          0.4873,
-          0.5115,
-          0.0012
+          0.0056,
+          0.9608,
+          0.0336
         ],
         "P_calibrated": [
-          0.4595,
-          0.4663,
-          0.0742
+          0.0353,
+          0.8571,
+          0.1075
         ],
-        "max_pe": 0.9489,
-        "max_pc": 0.9961,
-        "theta_e": 0.85,
-        "theta_c": 0.99,
-        "T": 3.3029,
-        "tau": 0.3,
+        "T": 1.6156,
+        "tau": null,
         "evidence": [
           [
             "Nassau,_Bahamas",
@@ -1159,128 +1147,129 @@
       "diagnosis": null,
       "saved_prediction": "REFUTES",
       "grounded": true,
+      "label_before": "REFUTES",
       "hop2_role": "adds"
     },
     {
-      "id": 187557,
-      "kind": "known failure",
-      "claim": "Dan Brown died June 22, 1964.",
-      "gold_label": "REFUTES",
+      "id": 119992,
+      "kind": "fixed by fine-tuning",
+      "claim": "The Ellen Show began its broadcast in the 21st century.",
+      "gold_label": "SUPPORTS",
       "gold_evidence": [
         {
-          "page": "Dan_Brown",
-          "sent": 3,
-          "text": "Three of them , Angels & Demons -LRB- 2000 -RRB- , The Da Vinci Code -LRB- 2003 -RRB- , and Inferno -LRB- 2013 -RRB- , have been adapted into films ."
+          "page": "The_Ellen_Show",
+          "sent": 0,
+          "text": "The Ellen Show is a television sitcom created by and starring Ellen DeGeneres that was broadcast during the 2001 -- 02 season on CBS ."
         }
       ],
       "bm25": [
         {
-          "page": "Dan_Brown",
+          "page": "The_Ellen_Show",
           "sent": 0,
-          "score": 18.6215,
-          "text": "Daniel Gerhard `` Dan '' Brown -LRB- born June 22 , 1964 -RRB- is an American author of thriller fiction who wrote the 2003 bestselling novel The Da Vinci Code .",
+          "score": 11.905,
+          "text": "The Ellen Show is a television sitcom created by and starring Ellen DeGeneres that was broadcast during the 2001 -- 02 season on CBS .",
+          "gold": true
+        },
+        {
+          "page": "The_Ellen_DeGeneres_Show",
+          "sent": 5,
+          "score": 11.171,
+          "text": "Since the beginning of the sixth season , Ellen has been broadcast in high definition .",
           "gold": false
         },
         {
-          "page": "Dan_W._Brown",
+          "page": "The_Ellen_DeGeneres_Show_-LRB-season_14-RRB-",
           "sent": 0,
-          "score": 12.4688,
-          "text": "Dan W. Brown -LRB- born December 22 , 1950 -RRB- is a first-term Republican member of the Missouri Senate representing the 16th district .",
+          "score": 10.8631,
+          "text": "This is a list of episodes of the fourteenth season of The Ellen DeGeneres Show , which began airing from Tuesday September 6th , 2016 .",
           "gold": false
         },
         {
-          "page": "Stewart_B._Brown",
+          "page": "Union_Peace_Conference_-_21st_Century_Panglong",
           "sent": 0,
-          "score": 11.153,
-          "text": "Stewart B. Brown -LRB- died December 22 , 1973 -RRB- was an American politician from Maine .",
+          "score": 10.8171,
+          "text": "The Union Peace Conference - 21st Century Panglong is a peace conference which began on 31 Aug 2016 in Myanmar Convention Centre 2 of Naypyidaw , Myanmar .",
           "gold": false
         },
         {
-          "page": "Amy_Brenneman",
+          "page": "Fox_Broadcasting_Company",
           "sent": 0,
-          "score": 10.3635,
-          "text": "Amy Frederica Brenneman -LRB- born June 22 , 1964 -RRB- is an American actress , writer , and producer .",
-          "gold": false
-        },
-        {
-          "page": "Death_and_funeral_of_Richard_Nixon",
-          "sent": 10,
-          "score": 9.4946,
-          "text": "Nixon 's wife , Pat , had died ten months earlier on June 22 , 1993 .",
+          "score": 10.5127,
+          "text": "The Fox Broadcasting Company -LRB- often shortened to Fox and stylized as FOX -RRB- is an American English language commercial broadcast television network that is owned by the Fox Entertainment Group subsidiary of 21st Century Fox .",
           "gold": false
         }
       ],
       "dense": [
         {
-          "page": "Dan_Brown",
-          "sent": 7,
-          "score": 0.6267,
-          "text": "Brown states on his website that his books are not anti-Christian , though he is on a ` constant spiritual journey ' himself , and says that his book The Da Vinci Code is simply `` an entertaining story that promotes spiritual discussion and debate '' and suggests that the book may be used `` as a positive catalyst for introspection and exploration of our faith . ''",
-          "gold": false
-        },
-        {
-          "page": "Dan_Brown",
+          "page": "Ellen_-LRB-TV_series-RRB-",
           "sent": 0,
-          "score": 0.6154,
-          "text": "Daniel Gerhard `` Dan '' Brown -LRB- born June 22 , 1964 -RRB- is an American author of thriller fiction who wrote the 2003 bestselling novel The Da Vinci Code .",
+          "score": 0.7212,
+          "text": "Ellen is an American television sitcom that aired on the ABC network from March 29 , 1994 , to July 22 , 1998 , consisting of 109 episodes .",
           "gold": false
         },
         {
-          "page": "Dan_Brown",
+          "page": "Ellen_-LRB-TV_series-RRB-",
+          "sent": 2,
+          "score": 0.6995,
+          "text": "The title of the series was These Friends of Mine for the first season , but it was subsequently changed to avoid confusion with the NBC series Friends , which premiered in September 1994 .",
+          "gold": false
+        },
+        {
+          "page": "The_Ellen_Show",
           "sent": 1,
-          "score": 0.5867,
-          "text": "Brown 's novels are treasure hunts set in a 24-hour period , and feature the recurring themes of cryptography , keys , symbols , codes , and conspiracy theories .",
+          "score": 0.6978,
+          "text": "It was DeGeneres 's second attempt at a sitcom , following Ellen on ABC -LRB- 1994 -- 98 -RRB- , but it was unable to attract strong ratings and was quickly cancelled after 13 episodes , leaving 5 episodes unaired .",
           "gold": false
         },
         {
-          "page": "Dan_Brown",
+          "page": "The_Ellen_Burstyn_Show",
+          "sent": 1,
+          "score": 0.6893,
+          "text": "The series was produced by Touchstone Television and debuted on ABC on September 20 , 1986 .",
+          "gold": false
+        },
+        {
+          "page": "Ellen_-LRB-TV_series-RRB-",
           "sent": 6,
-          "score": 0.584,
-          "text": "Brown 's novels that feature the lead character Robert Langdon also include historical themes and Christianity as motifs , and as a result , have generated controversy .",
-          "gold": false
-        },
-        {
-          "page": "Dan_W._Brown",
-          "sent": 1,
-          "score": 0.5826,
-          "text": "Brown previously served in the Missouri House of Representatives from 2008 to 2010 as representative from the 149th district .",
+          "score": 0.6893,
+          "text": "The series is notable for being one of the first with a main character to come out as gay , which DeGeneres ' character did in the 1997 episode `` The Puppy Episode '' , which aired shortly after DeGeneres publicly revealed that she was gay in real life .",
           "gold": false
         }
       ],
       "hybrid_rerank": [
         {
-          "page": "Dan_Brown",
+          "page": "Ellen_-LRB-season_1-RRB-",
           "sent": 0,
-          "score": 7.6562,
-          "text": "Daniel Gerhard `` Dan '' Brown -LRB- born June 22 , 1964 -RRB- is an American author of thriller fiction who wrote the 2003 bestselling novel The Da Vinci Code .",
+          "score": 4.3438,
+          "text": "The first season of Ellen , an American television series , began March 29 , 1994 , and ended on June 1 , 1994 .",
           "gold": false
         },
         {
-          "page": "Dan_W._Brown",
+          "page": "The_Ellen_Show",
           "sent": 0,
-          "score": 2.9844,
-          "text": "Dan W. Brown -LRB- born December 22 , 1950 -RRB- is a first-term Republican member of the Missouri Senate representing the 16th district .",
-          "gold": false
+          "score": 4.3242,
+          "text": "The Ellen Show is a television sitcom created by and starring Ellen DeGeneres that was broadcast during the 2001 -- 02 season on CBS .",
+          "gold": true
         },
         {
-          "page": "Stewart_B._Brown",
+          "page": "Ellen_-LRB-TV_series-RRB-",
           "sent": 0,
-          "score": 1.7529,
-          "text": "Stewart B. Brown -LRB- died December 22 , 1973 -RRB- was an American politician from Maine .",
+          "score": 4.3203,
+          "text": "Ellen is an American television sitcom that aired on the ABC network from March 29 , 1994 , to July 22 , 1998 , consisting of 109 episodes .",
           "gold": false
         },
         {
-          "page": "Dan_W._Brown",
-          "sent": 1,
-          "score": -0.198,
-          "text": "Brown previously served in the Missouri House of Representatives from 2008 to 2010 as representative from the 149th district .",
+          "page": "Ellen_-LRB-season_3-RRB-",
+          "sent": 0,
+          "score": 3.7441,
+          "text": "The third season of Ellen '' , an American television series , began September 13 , 1995 , and ended on May 21 , 1996 .",
           "gold": false
         },
         {
-          "page": "Dan_Brown",
-          "sent": 2,
-          "score": -0.4087,
-          "text": "His books have been translated into 52 languages , and as of 2012 , sold over 200 million copies .",
+          "page": "The_Ellen_DeGeneres_Show",
+          "sent": 5,
+          "score": 3.0977,
+          "text": "Since the beginning of the sixth season , Ellen has been broadcast in high definition .",
           "gold": false
         }
       ],
@@ -1289,157 +1278,434 @@
         "missing_link": true,
         "bridges": [
           {
-            "entity": "American people",
+            "entity": "Ellen DeGeneres",
             "source": "link"
           },
           {
-            "entity": "The Da Vinci Code",
+            "entity": "CBS",
             "source": "link"
           }
         ],
         "items": [
           {
             "hop": 1,
-            "page_id": "Dan_Brown",
+            "page_id": "Ellen_-LRB-season_1-RRB-",
             "sent_id": 0,
-            "text": "Daniel Gerhard `` Dan '' Brown -LRB- born June 22 , 1964 -RRB- is an American author of thriller fiction who wrote the 2003 bestselling novel The Da Vinci Code .",
-            "score": 7.65625,
+            "text": "The first season of Ellen , an American television series , began March 29 , 1994 , and ended on June 1 , 1994 .",
+            "score": 4.34375,
             "bridge": null,
             "gold": false
           },
           {
             "hop": 1,
-            "page_id": "Dan_W._Brown",
+            "page_id": "The_Ellen_Show",
             "sent_id": 0,
-            "text": "Dan W. Brown -LRB- born December 22 , 1950 -RRB- is a first-term Republican member of the Missouri Senate representing the 16th district .",
-            "score": 2.984375,
+            "text": "The Ellen Show is a television sitcom created by and starring Ellen DeGeneres that was broadcast during the 2001 -- 02 season on CBS .",
+            "score": 4.324219,
             "bridge": null,
-            "gold": false
+            "gold": true
           },
           {
             "hop": 1,
-            "page_id": "Stewart_B._Brown",
+            "page_id": "Ellen_-LRB-TV_series-RRB-",
             "sent_id": 0,
-            "text": "Stewart B. Brown -LRB- died December 22 , 1973 -RRB- was an American politician from Maine .",
-            "score": 1.75293,
+            "text": "Ellen is an American television sitcom that aired on the ABC network from March 29 , 1994 , to July 22 , 1998 , consisting of 109 episodes .",
+            "score": 4.320312,
             "bridge": null,
             "gold": false
           },
           {
             "hop": 1,
-            "page_id": "Dan_W._Brown",
-            "sent_id": 1,
-            "text": "Brown previously served in the Missouri House of Representatives from 2008 to 2010 as representative from the 149th district .",
-            "score": -0.197998,
+            "page_id": "Ellen_-LRB-season_3-RRB-",
+            "sent_id": 0,
+            "text": "The third season of Ellen '' , an American television series , began September 13 , 1995 , and ended on May 21 , 1996 .",
+            "score": 3.744141,
             "bridge": null,
             "gold": false
           },
           {
             "hop": 1,
-            "page_id": "Dan_Brown",
-            "sent_id": 2,
-            "text": "His books have been translated into 52 languages , and as of 2012 , sold over 200 million copies .",
-            "score": -0.408691,
+            "page_id": "The_Ellen_DeGeneres_Show",
+            "sent_id": 5,
+            "text": "Since the beginning of the sixth season , Ellen has been broadcast in high definition .",
+            "score": 3.097656,
             "bridge": null,
             "gold": false
           }
         ]
       },
       "nli": {
-        "model": "roberta-large-mnli",
+        "model": "models/roberta_fever_seed42",
         "evidence_source": "chain",
         "rows": [
           {
-            "page": "Dan_Brown",
+            "page": "Ellen_-LRB-season_1-RRB-",
             "sent": 0,
-            "p_e": 0.0069,
-            "p_c": 0.9819,
-            "p_n": 0.0112,
+            "p_e": 0.3374,
+            "p_c": 0.5378,
+            "p_n": 0.1248,
             "gold": false
           },
           {
-            "page": "Dan_W._Brown",
+            "page": "The_Ellen_Show",
             "sent": 0,
-            "p_e": 0.0029,
-            "p_c": 0.5718,
-            "p_n": 0.4253,
-            "gold": false
+            "p_e": 0.9163,
+            "p_c": 0.0127,
+            "p_n": 0.071,
+            "gold": true
           },
           {
-            "page": "Stewart_B._Brown",
+            "page": "Ellen_-LRB-TV_series-RRB-",
             "sent": 0,
-            "p_e": 0.0035,
-            "p_c": 0.9741,
-            "p_n": 0.0225,
+            "p_e": 0.7874,
+            "p_c": 0.0908,
+            "p_n": 0.1218,
             "gold": false
           },
           {
-            "page": "Dan_W._Brown",
-            "sent": 1,
-            "p_e": 0.0038,
-            "p_c": 0.8887,
-            "p_n": 0.1074,
+            "page": "Ellen_-LRB-season_3-RRB-",
+            "sent": 0,
+            "p_e": 0.7659,
+            "p_c": 0.0943,
+            "p_n": 0.1399,
             "gold": false
           },
           {
-            "page": "Dan_Brown",
-            "sent": 2,
-            "p_e": 0.0025,
-            "p_c": 0.1642,
-            "p_n": 0.8333,
+            "page": "The_Ellen_DeGeneres_Show",
+            "sent": 5,
+            "p_e": 0.3765,
+            "p_c": 0.0194,
+            "p_n": 0.6041,
             "gold": false
           }
         ]
       },
       "verdict": {
+        "decision": "argmax",
+        "label": "SUPPORTS",
+        "raw_label": "SUPPORTS",
+        "abstained": false,
+        "raw_confidence": 0.52,
+        "confidence": 0.52,
+        "P": [
+          0.6284,
+          0.2582,
+          0.1134
+        ],
+        "P_calibrated": [
+          0.52,
+          0.2998,
+          0.1802
+        ],
+        "T": 1.6156,
+        "tau": null,
+        "evidence": [
+          [
+            "Ellen_-LRB-season_1-RRB-",
+            0
+          ],
+          [
+            "The_Ellen_Show",
+            0
+          ],
+          [
+            "Ellen_-LRB-TV_series-RRB-",
+            0
+          ],
+          [
+            "Ellen_-LRB-season_3-RRB-",
+            0
+          ],
+          [
+            "The_Ellen_DeGeneres_Show",
+            5
+          ]
+        ],
+        "fever_correct": true
+      },
+      "diagnosis": null,
+      "saved_prediction": "SUPPORTS",
+      "grounded": true,
+      "label_before": "REFUTES",
+      "hop2_role": null
+    },
+    {
+      "id": 61807,
+      "kind": "known failure",
+      "claim": "In The 100, adults are the first to return to Earth after a devastating nuclear apocalypse.",
+      "gold_label": "REFUTES",
+      "gold_evidence": [
+        {
+          "page": "The_100_-LRB-TV_series-RRB-",
+          "sent": 4,
+          "text": "The series follows a group of teens : Clarke Griffin -LRB- Eliza Taylor -RRB- , Bellamy Blake -LRB- Bob Morley -RRB- , Octavia Blake -LRB- Marie Avgeropoulos -RRB- , Jasper Jordan -LRB- Devon Bostick -RRB- , Monty Green -LRB- Christopher Larkin -RRB- , Raven Reyes -LRB- Lindsey Morgan -RRB- , Finn Collins -LRB- Thomas McDonell -RRB- , John Murphy -LRB- Richard Harmon -RRB- , and Wells Jaha -LRB- Eli Goree -RRB- as they are among the first people from a space habitat , `` The Ark '' , to return to Earth after a devastating nuclear apocalypse ; the series also focuses on Dr. Abby Griffin -LRB- Paige Turco -RRB- , Clarke 's mother ; Marcus Kane -LRB- Henry Ian Cusick -RRB- , a council member on the Ark ; and Thelonious Jaha -LRB- Isaiah Washington -RRB- , the Chancellor of the Ark and Wells ' father ."
+        }
+      ],
+      "bm25": [
+        {
+          "page": "The_100_-LRB-TV_series-RRB-",
+          "sent": 4,
+          "score": 17.7516,
+          "text": "The series follows a group of teens : Clarke Griffin -LRB- Eliza Taylor -RRB- , Bellamy Blake -LRB- Bob Morley -RRB- , Octavia Blake -LRB- Marie Avgeropoulos -RRB- , Jasper Jordan -LRB- Devon Bostick -RRB- , Monty Green -LRB- Christopher Larkin -RRB- , Raven Reyes -LRB- Lindsey Morgan -RRB- , Finn Collins -LRB- Thomas McDonell -RRB- , John Murphy -LRB- Richard Harmon -RRB- , and Wells Jaha -LRB- Eli Goree -RRB- as they are among the first people from a space habitat , `` The Ark '' , to return to Earth after a devastating nuclear apocalypse ; the series also focuses on Dr. Abby Griffin -LRB- Paige Turco -RRB- , Clarke 's mother ; Marcus Kane -LRB- Henry Ian Cusick -RRB- , a council member on the Ark ; and Thelonious Jaha -LRB- Isaiah Washington -RRB- , the Chancellor of the Ark and Wells ' father .",
+          "gold": true
+        },
+        {
+          "page": "Clarke_Griffin",
+          "sent": 3,
+          "score": 13.9793,
+          "text": "Clarke was one of the original hundred delinquents sent down to Earth to test if it was inhabitable again after a nuclear apocalypse destroyed it a long period prior .",
+          "gold": false
+        },
+        {
+          "page": "Nuclear_Renaissance_-LRB-wargame-RRB-",
+          "sent": 0,
+          "score": 13.0768,
+          "text": "Nuclear Renaissance is a tabletop miniature wargame produced by Ramshackle Games , set in a science fiction , Post-apocalypse Earth setting .",
+          "gold": false
+        },
+        {
+          "page": "Implements_of_Mass_Destruction_/_Nuclear_Apocalypse-COLON-666",
+          "sent": 0,
+          "score": 10.5673,
+          "text": "Implements of Mass Destruction / Nuclear Apocalypse :666 is a Split EP by thrash metal bands Hellacaust and Toxic Holocaust released in 2002 .",
+          "gold": false
+        },
+        {
+          "page": "Nuclear_weapon",
+          "sent": 5,
+          "score": 10.3828,
+          "text": "A nuclear device no larger than traditional bombs can devastate an entire city by blast , fire , and radiation .",
+          "gold": false
+        }
+      ],
+      "dense": [
+        {
+          "page": "After_the_Apocalypse",
+          "sent": 2,
+          "score": 0.5052,
+          "text": "They are forced to recreate their lives both individually and collectively .",
+          "gold": false
+        },
+        {
+          "page": "The_100_-LRB-TV_series-RRB-",
+          "sent": 4,
+          "score": 0.4983,
+          "text": "The series follows a group of teens : Clarke Griffin -LRB- Eliza Taylor -RRB- , Bellamy Blake -LRB- Bob Morley -RRB- , Octavia Blake -LRB- Marie Avgeropoulos -RRB- , Jasper Jordan -LRB- Devon Bostick -RRB- , Monty Green -LRB- Christopher Larkin -RRB- , Raven Reyes -LRB- Lindsey Morgan -RRB- , Finn Collins -LRB- Thomas McDonell -RRB- , John Murphy -LRB- Richard Harmon -RRB- , and Wells Jaha -LRB- Eli Goree -RRB- as they are among the first people from a space habitat , `` The Ark '' , to return to Earth after a devastating nuclear apocalypse ; the series also focuses on Dr. Abby Griffin -LRB- Paige Turco -RRB- , Clarke 's mother ; Marcus Kane -LRB- Henry Ian Cusick -RRB- , a council member on the Ark ; and Thelonious Jaha -LRB- Isaiah Washington -RRB- , the Chancellor of the Ark and Wells ' father .",
+          "gold": true
+        },
+        {
+          "page": "The_100_-LRB-TV_series-RRB-",
+          "sent": 0,
+          "score": 0.4659,
+          "text": "The 100 -LRB- pronounced The Hundred -RRB- is an American post-apocalyptic science fiction drama television series that premiered on March 19 , 2014 , on The CW .",
+          "gold": false
+        },
+        {
+          "page": "100_Years_-LRB-film-RRB-",
+          "sent": 10,
+          "score": 0.4027,
+          "text": "One thousand guests from around the world , including Malkovich and Rodriguez , have received an invitation to the premiere , which they can hand down to their descendants .",
+          "gold": false
+        },
+        {
+          "page": "World_population",
+          "sent": 8,
+          "score": 0.3971,
+          "text": "Total annual births were highest in the late 1980s at about 139 million , and are now expected to remain essentially constant at their 2011 level of 135 million , while deaths number 56 million per year and are expected to increase to 80 million per year by 2040 .",
+          "gold": false
+        }
+      ],
+      "hybrid_rerank": [
+        {
+          "page": "The_100_-LRB-TV_series-RRB-",
+          "sent": 4,
+          "score": 7.0352,
+          "text": "The series follows a group of teens : Clarke Griffin -LRB- Eliza Taylor -RRB- , Bellamy Blake -LRB- Bob Morley -RRB- , Octavia Blake -LRB- Marie Avgeropoulos -RRB- , Jasper Jordan -LRB- Devon Bostick -RRB- , Monty Green -LRB- Christopher Larkin -RRB- , Raven Reyes -LRB- Lindsey Morgan -RRB- , Finn Collins -LRB- Thomas McDonell -RRB- , John Murphy -LRB- Richard Harmon -RRB- , and Wells Jaha -LRB- Eli Goree -RRB- as they are among the first people from a space habitat , `` The Ark '' , to return to Earth after a devastating nuclear apocalypse ; the series also focuses on Dr. Abby Griffin -LRB- Paige Turco -RRB- , Clarke 's mother ; Marcus Kane -LRB- Henry Ian Cusick -RRB- , a council member on the Ark ; and Thelonious Jaha -LRB- Isaiah Washington -RRB- , the Chancellor of the Ark and Wells ' father .",
+          "gold": true
+        },
+        {
+          "page": "Clarke_Griffin",
+          "sent": 3,
+          "score": -0.0753,
+          "text": "Clarke was one of the original hundred delinquents sent down to Earth to test if it was inhabitable again after a nuclear apocalypse destroyed it a long period prior .",
+          "gold": false
+        },
+        {
+          "page": "The_100_-LRB-TV_series-RRB-",
+          "sent": 0,
+          "score": -4.3867,
+          "text": "The 100 -LRB- pronounced The Hundred -RRB- is an American post-apocalyptic science fiction drama television series that premiered on March 19 , 2014 , on The CW .",
+          "gold": false
+        },
+        {
+          "page": "After_the_Apocalypse",
+          "sent": 2,
+          "score": -4.4688,
+          "text": "They are forced to recreate their lives both individually and collectively .",
+          "gold": false
+        },
+        {
+          "page": "After_the_Apocalypse",
+          "sent": 1,
+          "score": -4.918,
+          "text": "A single woman and four men are forced to communicate without words because of destructive gasses from the war .",
+          "gold": false
+        }
+      ],
+      "chain": {
+        "threshold": 0.8,
+        "missing_link": true,
+        "bridges": [
+          {
+            "entity": "Eliza Taylor",
+            "source": "link"
+          },
+          {
+            "entity": "Paige Turco",
+            "source": "link"
+          }
+        ],
+        "items": [
+          {
+            "hop": 1,
+            "page_id": "The_100_-LRB-TV_series-RRB-",
+            "sent_id": 4,
+            "text": "The series follows a group of teens : Clarke Griffin -LRB- Eliza Taylor -RRB- , Bellamy Blake -LRB- Bob Morley -RRB- , Octavia Blake -LRB- Marie Avgeropoulos -RRB- , Jasper Jordan -LRB- Devon Bostick -RRB- , Monty Green -LRB- Christopher Larkin -RRB- , Raven Reyes -LRB- Lindsey Morgan -RRB- , Finn Collins -LRB- Thomas McDonell -RRB- , John Murphy -LRB- Richard Harmon -RRB- , and Wells Jaha -LRB- Eli Goree -RRB- as they are among the first people from a space habitat , `` The Ark '' , to return to Earth after a devastating nuclear apocalypse ; the series also focuses on Dr. Abby Griffin -LRB- Paige Turco -RRB- , Clarke 's mother ; Marcus Kane -LRB- Henry Ian Cusick -RRB- , a council member on the Ark ; and Thelonious Jaha -LRB- Isaiah Washington -RRB- , the Chancellor of the Ark and Wells ' father .",
+            "score": 7.035156,
+            "bridge": null,
+            "gold": true
+          },
+          {
+            "hop": 1,
+            "page_id": "Clarke_Griffin",
+            "sent_id": 3,
+            "text": "Clarke was one of the original hundred delinquents sent down to Earth to test if it was inhabitable again after a nuclear apocalypse destroyed it a long period prior .",
+            "score": -0.075317,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "The_100_-LRB-TV_series-RRB-",
+            "sent_id": 0,
+            "text": "The 100 -LRB- pronounced The Hundred -RRB- is an American post-apocalyptic science fiction drama television series that premiered on March 19 , 2014 , on The CW .",
+            "score": -4.386719,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "After_the_Apocalypse",
+            "sent_id": 2,
+            "text": "They are forced to recreate their lives both individually and collectively .",
+            "score": -4.46875,
+            "bridge": null,
+            "gold": false
+          },
+          {
+            "hop": 1,
+            "page_id": "After_the_Apocalypse",
+            "sent_id": 1,
+            "text": "A single woman and four men are forced to communicate without words because of destructive gasses from the war .",
+            "score": -4.917969,
+            "bridge": null,
+            "gold": false
+          }
+        ]
+      },
+      "nli": {
+        "model": "models/roberta_fever_seed42",
+        "evidence_source": "chain",
+        "rows": [
+          {
+            "page": "The_100_-LRB-TV_series-RRB-",
+            "sent": 4,
+            "p_e": 0.0818,
+            "p_c": 0.5405,
+            "p_n": 0.3777,
+            "gold": true
+          },
+          {
+            "page": "Clarke_Griffin",
+            "sent": 3,
+            "p_e": 0.0087,
+            "p_c": 0.0381,
+            "p_n": 0.9532,
+            "gold": false
+          },
+          {
+            "page": "The_100_-LRB-TV_series-RRB-",
+            "sent": 0,
+            "p_e": 0.0022,
+            "p_c": 0.0073,
+            "p_n": 0.9905,
+            "gold": false
+          },
+          {
+            "page": "After_the_Apocalypse",
+            "sent": 2,
+            "p_e": 0.0031,
+            "p_c": 0.0249,
+            "p_n": 0.972,
+            "gold": false
+          },
+          {
+            "page": "After_the_Apocalypse",
+            "sent": 1,
+            "p_e": 0.0035,
+            "p_c": 0.0477,
+            "p_n": 0.9488,
+            "gold": false
+          }
+        ]
+      },
+      "verdict": {
+        "decision": "argmax",
         "label": "NOT ENOUGH INFO",
         "raw_label": "NOT ENOUGH INFO",
         "abstained": false,
-        "raw_confidence": 0.1743,
-        "confidence": 0.1743,
+        "raw_confidence": 0.4036,
+        "confidence": 0.4036,
         "P": [
-          0.0069,
-          0.9819,
-          0.0112
+          0.1509,
+          0.4108,
+          0.4383
         ],
         "P_calibrated": [
-          0.1505,
-          0.6752,
-          0.1743
+          0.2086,
+          0.3877,
+          0.4036
         ],
-        "max_pe": 0.0069,
-        "max_pc": 0.9819,
-        "theta_e": 0.85,
-        "theta_c": 0.99,
-        "T": 3.3029,
-        "tau": 0.3,
+        "T": 1.6156,
+        "tau": null,
         "evidence": [
           [
-            "Dan_Brown",
+            "The_100_-LRB-TV_series-RRB-",
+            4
+          ],
+          [
+            "Clarke_Griffin",
+            3
+          ],
+          [
+            "The_100_-LRB-TV_series-RRB-",
             0
           ],
           [
-            "Dan_W._Brown",
-            0
-          ],
-          [
-            "Stewart_B._Brown",
-            0
-          ],
-          [
-            "Dan_W._Brown",
-            1
-          ],
-          [
-            "Dan_Brown",
+            "After_the_Apocalypse",
             2
+          ],
+          [
+            "After_the_Apocalypse",
+            1
           ]
         ],
         "fever_correct": false
       },
-      "diagnosis": "Stage blamed by the error analysis: **verifier**, i.e. the verifier gives the wrong label. Given the annotated evidence instead (oracle substitution), the verifier answers NOT ENOUGH INFO. The NLI model itself does lean the right way: its highest p(contradiction) is 0.9819, but the decision threshold tuned on validation is 0.99, so the rule answers NOT ENOUGH INFO. The threshold blocks this answer, not the model's reading.",
+      "diagnosis": "Stage blamed by the error analysis: **verifier**, i.e. the verifier gives the wrong label. Given the annotated evidence instead (oracle substitution), the verifier answers REFUTES.",
       "saved_prediction": "NOT ENOUGH INFO",
-      "grounded": false,
+      "grounded": true,
+      "label_before": "NOT ENOUGH INFO",
       "hop2_role": null
     }
   ],
@@ -1452,9 +1718,9 @@
       "same_label": true,
       "hop1_overlap_of_5": 5,
       "timings_s": {
-        "retrieval": 0.259,
-        "chain": 0.337,
-        "verifier": 0.043
+        "retrieval": 0.179,
+        "chain": 0.175,
+        "verifier": 0.09
       }
     },
     {
@@ -1465,22 +1731,22 @@
       "same_label": true,
       "hop1_overlap_of_5": 5,
       "timings_s": {
-        "retrieval": 0.058,
-        "chain": 0.081,
-        "verifier": 0.041
+        "retrieval": 0.055,
+        "chain": 0.077,
+        "verifier": 0.075
       }
     },
     {
-      "id": 191646,
+      "id": 20362,
       "kind": "NOT ENOUGH INFO",
       "cached": "NOT ENOUGH INFO",
       "live": "NOT ENOUGH INFO",
       "same_label": true,
-      "hop1_overlap_of_5": 4,
+      "hop1_overlap_of_5": 5,
       "timings_s": {
         "retrieval": 0.055,
-        "chain": 0.085,
-        "verifier": 0.038
+        "chain": 0.084,
+        "verifier": 0.075
       }
     },
     {
@@ -1491,22 +1757,35 @@
       "same_label": true,
       "hop1_overlap_of_5": 5,
       "timings_s": {
-        "retrieval": 0.064,
-        "chain": 0.081,
-        "verifier": 0.032
+        "retrieval": 0.052,
+        "chain": 0.075,
+        "verifier": 0.053
       }
     },
     {
-      "id": 187557,
+      "id": 119992,
+      "kind": "fixed by fine-tuning",
+      "cached": "SUPPORTS",
+      "live": "SUPPORTS",
+      "same_label": true,
+      "hop1_overlap_of_5": 5,
+      "timings_s": {
+        "retrieval": 0.052,
+        "chain": 0.081,
+        "verifier": 0.055
+      }
+    },
+    {
+      "id": 61807,
       "kind": "known failure",
       "cached": "NOT ENOUGH INFO",
       "live": "NOT ENOUGH INFO",
       "same_label": true,
       "hop1_overlap_of_5": 5,
       "timings_s": {
-        "retrieval": 0.061,
-        "chain": 0.082,
-        "verifier": 0.03
+        "retrieval": 0.059,
+        "chain": 0.1,
+        "verifier": 0.086
       }
     }
   ]

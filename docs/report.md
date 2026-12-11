@@ -12,13 +12,15 @@ Code: https://github.com/group-mauve/claim-verification-pipeline
 
 We built a system that checks a factual claim against Wikipedia. It retrieves evidence sentences, optionally follows a link to a second page, and labels the claim SUPPORTS, REFUTES or NOT ENOUGH INFO (NEI). Every answer lists the page and sentence number of its evidence.
 
-Our best configuration reaches a FEVER score of 0.6576 and a label accuracy of 0.6944 on 5,000 class-balanced claims. The FEVER score counts an answer only if the label is right and, for SUPPORTS and REFUTES, a complete set of annotated evidence was also found. The main findings are:
+Our final system reaches a FEVER score of 0.7508 and a label accuracy of 0.7906 on all 19,998 test claims. The FEVER score counts an answer only if the label is right and, for SUPPORTS and REFUTES, a complete set of annotated evidence was also found. The main findings are:
 
+- **Fine-tuning the verifier on FEVER gave a large gain.** With the same retrieved evidence, the FEVER score rises from 0.6604 to 0.7508, and the calibration error falls from 0.1805 to 0.0428.
 - **Combining retrievers helps.** Fusing BM25 with a fine-tuned dense retriever and then reranking raises sentence Recall@10 from 0.8267 (BM25) to 0.9228.
-- **The verifier matters most.** Replacing DeBERTa-v3-base with RoBERTa-large-MNLI raises macro-F1 by 0.1213, the largest gain of any component we changed.
 - **The second hop does not help on FEVER.** It improves supporting-fact F1 on HotpotQA from 0.4218 to 0.4543, but leaves the FEVER score unchanged within noise.
-- **Claim wording alone is a strong cue.** A model that never sees evidence reaches macro-F1 0.6274, against 0.6919 for our system.
-- **We fall short of the state of the art.** The best published system we compare with scores 77.70% on the official test set. Our score is also measured on a smaller, easier corpus.
+- **Claim wording alone is a strong cue.** A model that never sees evidence reaches macro-F1 0.6274, against 0.7872 for our final system on the same 5,000 claims.
+- **We fall short of the state of the art.** The best published system we compare with scores 77.70% on the official test set. Our 75.08% is measured on development claims with a smaller, easier corpus.
+
+We report two versions. The **earlier system** uses a verifier that was not trained on FEVER. Its error analysis led to the **final system**, which changes only the verifier and the way its output becomes a label.
 
 ## 1. Problem and motivation
 
@@ -46,10 +48,10 @@ A fourth concern is confidence. A checker should answer NOT ENOUGH INFO when its
 
 | Item | Size | Use |
 |---|---|---|
-| Training claims | 30,000 (16,508 S / 6,141 R / 7,351 NEI) | Fine-tuning the dense retriever; training the claim-only baselines |
+| Training claims | 30,000 (16,508 S / 6,141 R / 7,351 NEI) | Fine-tuning the dense retriever and the final verifier; training the claim-only baselines |
 | Validation claims | 2,000 (1,101 S / 409 R / 490 NEI) | Tuning all settings; choosing the best configuration |
-| Test claims, full | 19,998 (6,666 per class) | Retrieval and Phase 3 pipeline results |
-| Test claims, 5k subset | 5,000 (1,667 S / 1,667 R / 1,666 NEI) | Ablations, best configuration, error analysis |
+| Test claims, full | 19,998 (6,666 per class) | Retrieval, first pipelines, earlier and final system |
+| Test claims, 5k subset | 5,000 (1,667 S / 1,667 R / 1,666 NEI) | Ablations, error analysis, earlier and final system |
 | HotpotQA, distractor dev | 7,405 questions (500 for tuning, 6,905 for results) | Second-hop evaluation |
 
 S = SUPPORTS, R = REFUTES. Our test claims are the labelled FEVER shared-task development set, because the labels of the official test set are not public. Retrieval metrics use the 13,332 SUPPORTS and REFUTES claims, since NEI claims have no annotated evidence.
@@ -83,17 +85,24 @@ The chain always has 5 sentences, because the FEVER score reads only the first 5
 
 ### 4.3 Verifier
 
-A natural language inference (NLI) model reads each evidence sentence with the claim and gives probabilities for entailment, contradiction and neutral. A rule then combines the sentences:
+**Earlier system.** A natural language inference (NLI) model reads each evidence sentence with the claim and gives probabilities for entailment, contradiction and neutral. A rule then combines the sentences:
 
 1. If the highest contradiction probability exceeds θc, answer REFUTES.
 2. Otherwise, if the highest entailment probability exceeds θe, answer SUPPORTS.
 3. Otherwise, answer NOT ENOUGH INFO.
 
-In the best configuration, θc = 0.99 and θe = 0.85. Neither NLI checkpoint was trained on FEVER claims or labels, so there is no label leakage.
+In the chosen configuration, θc = 0.99 and θe = 0.85. Neither NLI checkpoint was trained on FEVER claims or labels, so there is no label leakage.
+
+**Final system.** We fine-tuned RoBERTa-large-MNLI on our own training claims:
+
+- **Input:** the claim and its 5 evidence sentences, joined into one text. The model can therefore combine facts from several sentences.
+- **Output:** the most probable of the three classes is the label, so the thresholds θc and θe are no longer needed.
+- **Training data:** 29,889 claims with the evidence our own hybrid retriever and reranker found. We removed 111 claims whose text also appears in validation or test. Where retrieval had missed the annotated evidence (2,646 claims, 8.9%), we put it into the 5 sentences.
+- **Settings:** 2 epochs, batch 16, learning rate 1e-5, and a loss weighted by class because the training claims are not balanced. We kept the epoch with the better validation macro-F1.
 
 ### 4.4 Calibration
 
-Temperature scaling divides the claim-level log-probabilities by one number T, fitted on validation, to correct over-confidence. If the confidence in the chosen label is then below a threshold τ, the system answers NOT ENOUGH INFO. We measure calibration by expected calibration error (ECE): the average gap between stated confidence and actual accuracy. Lower is better.
+Temperature scaling divides the claim-level log-probabilities by one number T, fitted on validation, to correct over-confidence. In the earlier system, if the confidence in the chosen label is then below a threshold τ, the system answers NOT ENOUGH INFO. The final system needs no such threshold, because NOT ENOUGH INFO is one of the classes the verifier was trained on. Its temperature is 1.62. We measure calibration by expected calibration error (ECE): the average gap between stated confidence and actual accuracy. Lower is better.
 
 ## 5. Novelty and contributions
 
@@ -106,7 +115,7 @@ We do not propose a new model. Our contribution is a complete, traceable pipelin
 | Dense retriever | MiniLM, sentence-transformers, FAISS | Fine-tuning on FEVER with BM25 hard negatives |
 | Fusion and reranking | RRF formula, MS MARCO cross-encoder | Own fusion code; a rule for keeping the reranker, fixed in advance |
 | Evidence chain | spaCy entity recogniser | Own two-hop search that records the source of each sentence |
-| Verifier | DeBERTa and RoBERTa NLI checkpoints | Aggregation rule, tuned thresholds, temperature scaling, NEI when unsure |
+| Verifier | DeBERTa and RoBERTa NLI checkpoints | Fine-tuning on FEVER with our own retrieved evidence; temperature scaling. Earlier system: aggregation rule, tuned thresholds, NEI when unsure |
 | Evaluation | Official FEVER scorer | Own metric code, checked against the official scorer; seed and bootstrap tests; error attribution by stage; claim-only bias check |
 
 ## 6. Results
@@ -141,7 +150,7 @@ The second hop helps on HotpotQA, which was built to need it, but not on FEVER. 
 
 ### 6.3 First full pipeline
 
-These Phase 3 results use DeBERTa-v3-base on all 19,998 test claims:
+These first results use DeBERTa-v3-base on all 19,998 test claims:
 
 | Pipeline | Label accuracy | Macro-F1 | FEVER score | ECE |
 |---|---|---|---|---|
@@ -153,7 +162,7 @@ These Phase 3 results use DeBERTa-v3-base on all 19,998 test claims:
 
 Better retrieval raised the FEVER score by 0.0788. The last row gives the verifier the annotated evidence, so it shows what perfect retrieval would achieve. NEI claims have no annotated evidence and receive sentences from the closest-matching page instead. Even then, about a quarter of the labels are wrong, which pointed to the verifier as the next thing to improve.
 
-### 6.4 Best configuration
+### 6.4 Earlier system: best configuration without training the verifier
 
 We chose the verifier, the way of combining sentences and the number of hops on validation claims. The choice was two hops, RoBERTa-large-MNLI applied to each sentence, and calibration. On the 5k subset:
 
@@ -161,7 +170,35 @@ We chose the verifier, the way of combining sentences and the number of hops on 
 |---|---|---|---|
 | 0.6944 | 0.6919 | **0.6576** | 0.1868 |
 
-We ran this configuration on the 5k subset only, so it should not be compared directly with the table in Section 6.3. On the same 5k claims, the configuration with DeBERTa instead of RoBERTa has a FEVER score of 0.5454.
+On the same 5k claims, the configuration with DeBERTa instead of RoBERTa has a FEVER score of 0.5454.
+
+### 6.5 Final system: before and after fine-tuning the verifier
+
+The error analysis of the earlier system (Section 9) showed that most failures come from judging the evidence. We therefore fine-tuned the verifier and kept everything else the same: each claim receives the same 5 sentences before and after. We decided in advance to adopt the new verifier only if it won on validation claims in both macro-F1 and FEVER score. It did: macro-F1 rose from 0.6814 to 0.8153 and the FEVER score from 0.6750 to 0.7845.
+
+| Test claims | System | Label accuracy | Macro-F1 | FEVER score | ECE |
+|---|---|---|---|---|---|
+| 5k subset | Earlier | 0.6944 | 0.6919 | 0.6576 | 0.1868 |
+| 5k subset | **Final** | **0.7898** | **0.7872** | **0.7474** | **0.0437** |
+| All 19,998 | Earlier | 0.6961 | 0.6936 | 0.6604 | 0.1805 |
+| All 19,998 | **Final** | **0.7906** | **0.7880** | **0.7508** | **0.0428** |
+
+- **The gain is real.** On all claims, the FEVER score rises by 0.0904 (95% bootstrap interval +0.0843 to +0.0966). A second training seed gives 0.7461, so the training noise is far smaller than the gain. We report seed 42 throughout.
+- **More claims were fixed than broken.** Judged by the FEVER score, 2,842 of the 19,998 claims became right and 1,034 became wrong. Each of the three labels gained.
+- **Both steps improve calibration.** The ECE falls from 0.1805 to 0.1205 with fine-tuning and then to 0.0428 with temperature scaling, which does not change any label.
+- **We changed two things together:** the training, and reading the sentences jointly with the most probable class as the label. The gain belongs to the combination. Joining the sentences without training made RoBERTa worse (Section 8).
+
+The final verifier still depends on good retrieval. On the 5k subset:
+
+| Evidence given to the final verifier | Label accuracy | FEVER score | Gain of the final system in FEVER score (95% interval) |
+|---|---|---|---|
+| BM25 | 0.7710 | 0.6918 | +0.0462 to +0.0646 |
+| Dense, fine-tuned | 0.7784 | 0.7074 | +0.0302 to +0.0498 |
+| Hybrid (RRF) | 0.7876 | 0.7338 | +0.0062 to +0.0210 |
+| Hybrid + rerank, one hop | 0.7902 | 0.7480 | −0.0030 to +0.0020 |
+| Two hops (final system) | 0.7898 | 0.7474 | |
+
+Better retrieval and reranking raise the FEVER score as before, and the second hop again makes no real difference. The verifier was trained once, on reranked one-hop evidence, and was not retrained for each row. Given the annotated evidence, its label accuracy is 0.8668, so about 13% of labels would be wrong even then.
 
 ## 7. Comparison with published results
 
@@ -174,13 +211,14 @@ We ran this configuration on the 5k subset only, so it should not be compared di
 | KGAT (Liu et al., 2020) | 74.07 | 70.38 | Official test, 5.4M pages |
 | ProoFVer (Krishna et al., 2022) | 79.47 | 76.82 | Official test, 5.4M pages |
 | BEVERS (DeHaven and Scott, 2023) | 80.24 | 77.70 | Official test, 5.4M pages |
-| **Ours, best configuration** | **69.44** | **65.76** | 5,000 dev claims, 50,000 pages |
+| Ours, earlier system | 69.61 | 66.04 | 19,998 dev claims, 50,000 pages |
+| **Ours, final system** | **79.06** | **75.08** | 19,998 dev claims, 50,000 pages |
 
 The UNC-NLP figures come from the shared-task paper, and the KGAT, ProoFVer and BEVERS figures from the BEVERS paper.
 
-**Verdict: our system falls short of the state of the art.** It is 11.94 points below BEVERS on FEVER score, even though our setting is easier. It scores well above the 2018 baseline and close to the 2018 winner, but these are not like-for-like comparisons: our corpus is about 100 times smaller and always contains the evidence. We therefore do not claim to improve on either.
+**Verdict: our system falls short of the state of the art.** The final system is 2.62 points below BEVERS on FEVER score and 1.18 points below on label accuracy, even though our setting is easier. Its score is higher than those of KGAT and the 2018 systems, but this is not a like-for-like comparison: our corpus is about 100 times smaller and always contains the evidence, and we use development claims, not the official test claims. We therefore do not claim to improve on any of them.
 
-One difference works against us. Our verifiers were never trained on FEVER and only their thresholds were tuned, whereas BEVERS fine-tunes its verifier on FEVER.
+Fine-tuning the verifier on FEVER, which BEVERS also does, closed most of the gap: the earlier system was 11.66 points below BEVERS.
 
 For retrieval, the FEVER baseline finds complete evidence in its 5 selected sentences for 44.22% of development claims. Our reranked hybrid does so for 90.56%, and BEVERS reports 94.41% recall at 5 sentences. We therefore fall short of BEVERS here too, although it searches all of Wikipedia.
 
@@ -195,7 +233,7 @@ For retrieval, the FEVER baseline finds complete evidence in its 5 selected sent
 
 ## 8. Ablations
 
-Each row changes one factor of the best configuration. We call a difference real only if it passes two tests: it is larger than twice the standard deviation over three training seeds, and its 95% bootstrap interval over the test claims excludes zero.
+These ablations were run on the **earlier system**. Each row changes one factor of it. Section 6.5 repeats the retriever and hop comparisons with the final verifier. We call a difference real only if it passes two tests: it is larger than twice the standard deviation over training seeds, and its 95% bootstrap interval over the test claims excludes zero.
 
 | Factor | Result on the 5k subset | Real difference? |
 |---|---|---|
@@ -206,32 +244,36 @@ Each row changes one factor of the best configuration. We call a difference real
 | Verifier (macro-F1, 300 claims) | RoBERTa-large 0.6516; Qwen2.5-1.5B without training 0.6379 | No (−0.0430 to +0.0768) |
 | Combining evidence (macro-F1) | Each sentence separately 0.6919; all sentences joined 0.6466 | Yes (+0.0327 to +0.0584) |
 | Calibration (ECE) | Off 0.2516; on 0.1868 | Not tested; labels unchanged |
+| Fine-tuning the verifier (macro-F1) | Earlier system 0.6919; final system 0.7872 | Yes (+0.0828 to +0.1078) |
 
-The retriever rows use one hop. Over the three seeds, the one-hop FEVER score was 0.6592, 0.6594 and 0.6592.
+The retriever rows use one hop. The last row uses two verifier training seeds. Over the three retriever seeds, the one-hop FEVER score was 0.6592, 0.6594 and 0.6592.
 
-![Figure 2. Reading more sentences finds more evidence but gives worse answers. Recall@K covers the 5k subset; the FEVER score covers 1,000 claims.](figures/topk.png)
+![Figure 2. Earlier system: reading more sentences finds more evidence but gives worse answers. Recall@K covers the 5k subset; the FEVER score covers 1,000 claims.](figures/topk.png)
 
 - **More evidence made answers worse.** From K = 5 to K = 50, recall rises from 0.8808 to 0.9653 while the FEVER score falls from 0.6570 to 0.5330. A likely reason is that the rule acts on the single most extreme sentence, so each extra sentence is another chance of a false alarm. Verifier time also grows, from 29 to 188 ms per claim.
 - **Better recall did not always give better answers.** The fine-tuned dense model has higher recall than the off-the-shelf one, but a lower FEVER score when used alone (0.6200 against 0.6288). We did not test whether this gap is real.
-- **The best way to combine evidence depends on the model.** With DeBERTa, joining the sentences worked better (macro-F1 0.6354 against 0.5250 on the full test set). With RoBERTa, scoring them separately did.
+- **The best way to combine evidence depends on the model.** With DeBERTa, joining the sentences worked better (macro-F1 0.6354 against 0.5250 on the full test set). With RoBERTa, scoring them separately did, until we trained it on joined sentences (Section 6.5).
 
 ## 9. Error analysis
 
-The best configuration fails on 1,712 of 5,000 claims. In 1,528 the label is wrong, and in 184 the label is right but the evidence is incomplete. We attributed each failure to a stage by replacing that stage's input with the correct one and checking whether the answer became right.
+We analysed both systems on the same 5,000 claims. The earlier system fails on 1,712 of them and the final system on 1,263. In 1,051 of the final failures the label is wrong, and in 212 the label is right but the evidence is incomplete. We attributed each failure to a stage by replacing that stage's input with the correct one and checking whether the answer became right.
 
-| Stage | Share of all failures | Typical failure |
-|---|---|---|
-| Verifier | 45.5% | Wrong label even with the annotated evidence |
-| Calibration | 42.1% | SUPPORTS or REFUTES given for an NEI claim |
-| Evidence chain | 7.8% | One of two required pages is missing |
-| Fusion and reranking | 4.5% | Evidence retrieved but ranked below the top 5 |
-| Retriever | 0.1% | No evidence page among the candidates |
+| Stage | Earlier system | Final system | Typical failure |
+|---|---|---|---|
+| Verifier | 779 (45.5%) | 439 (34.8%) | Wrong label although the evidence was found, or even with the annotated evidence |
+| Calibration | 721 (42.1%) | 544 (43.1%) | SUPPORTS or REFUTES given for an NEI claim |
+| Evidence chain | 134 (7.8%) | 181 (14.3%) | One of two required pages is missing |
+| Fusion and reranking | 77 (4.5%) | 98 (7.8%) | Evidence retrieved but ranked below the top 5 |
+| Retriever | 1 (0.1%) | 1 (0.1%) | No evidence page among the candidates |
+| **All failures** | **1,712** | **1,263** | |
 
-**Most failures come from judging evidence, not from finding it.** The two largest rows make up 87.6% of failures. The small retriever share partly reflects our restricted corpus.
+- **Fine-tuning removed 340 verifier failures and 177 wrong answers on NEI claims.** These were the two stages it was meant to improve.
+- **Judging evidence is still the main difficulty.** The first two rows make up 77.8% of the final failures. The largest group is now NEI claims that receive a SUPPORTS or REFUTES answer.
+- **Incomplete evidence matters more than before.** The chain and reranking rows grew, although retrieval did not change. Claims that failed at the verifier can now fail only because their evidence is incomplete. The small retriever share partly reflects our restricted corpus.
+- **Extra sentences can distract the verifier.** For "In The 100, adults are the first to return to Earth after a devastating nuclear apocalypse", the deciding sentence is ranked first. Given that sentence alone, the final verifier answers REFUTES. With four weaker sentences added, NEI wins narrowly (0.438 against 0.411).
+- **Some failures may be gaps in the annotation.** In 74 final failures the label is right and the verifier found a convincing sentence that the annotators did not list.
 
-**The strict thresholds help more often than they hurt.** They turn 414 SUPPORTS or REFUTES claims into wrong NEI answers although the right label had the highest probability. They also make 753 NEI claims right that would otherwise be wrong. For example, "Dan Brown died June 22, 1964" has a contradiction probability of 0.982, just below θc = 0.99, so the system wrongly answers NEI.
-
-**Some failures may be gaps in the annotation.** In 96 cases the label is right and the verifier found a convincing sentence that the annotators did not list.
+**The thresholds of the earlier system.** They turned 414 SUPPORTS or REFUTES claims into wrong NEI answers although the right label had the highest probability. They also made 753 NEI claims right that would otherwise have been wrong. For example, "Dan Brown died June 22, 1964" had a contradiction probability of 0.982, just below θc = 0.99, so that system wrongly answered NEI. The final system has no thresholds.
 
 ### Does the system use the evidence?
 
@@ -240,11 +282,19 @@ FEVER claims were written by people, and their wording can reveal the label. We 
 | Model (5k subset) | Accuracy | Macro-F1 |
 |---|---|---|
 | Claim-only DeBERTa, no evidence | 0.6378 | 0.6274 |
-| Our best configuration | 0.6944 | 0.6919 |
+| Earlier system | 0.6944 | 0.6919 |
+| Final system | 0.7898 | 0.7872 |
 
-The claim-only model is far above chance (accuracy 0.3333). Words such as "only", "incapable" and "refused" are strongly associated with REFUTES. Our system beats it by only 0.0645 macro-F1, and our Phase 3 pipeline scored below it on the full test set (0.5431 against 0.6158).
+The claim-only model is far above chance (accuracy 0.3333). Words such as "only", "incapable" and "refused" are strongly associated with REFUTES. The earlier system beat it by only 0.0645 macro-F1, and our first full pipeline scored below it on the full test set (0.5431 against 0.6158). The final system beats it by 0.1598. This comparison is also fairer, because both models were trained on FEVER labels.
 
-The comparison is not entirely even, because the claim-only model was trained on FEVER labels and our verifier was not. Our system is also right on 52.3% of the claims that the claim-only model gets wrong, so the evidence does add information that the wording does not carry.
+A trained verifier might guess from the claim's wording instead of reading the evidence, so we ran two checks:
+
+| Check (5k subset) | Earlier system | Final system |
+|---|---|---|
+| Accuracy on the claims that the claim-only model gets wrong | 52.3% | 57.5% |
+| NEI answers when each claim is shown another claim's evidence | 97.9% | 91.2% |
+
+The first check improved: the final system does better where wording misleads. **The second got worse.** With unrelated evidence, NEI is the only justified answer, yet the final system still answers SUPPORTS or REFUTES for 8.8% of claims, against 2.1% before. This suggests that it mostly relies on the evidence, but that fine-tuning also taught it some shortcuts.
 
 ## 10. Strengths, limitations and future work
 
@@ -258,22 +308,21 @@ The comparison is not entirely even, because the claim-only model was trained on
 ### Limitations
 
 - **Restricted corpus.** The evidence is always among our 50,000 pages. Scores on full Wikipedia would probably be lower.
-- **Best configuration tested on 5,000 claims**, not on all 19,998.
-- **Thresholds at the edge of the search range.** The chosen θc of 0.99 was the highest value we tried, so a better value may lie above it.
-- **Calibration is incomplete.** ECE remains 0.1868. We fit T to the claim-level probabilities, but the label comes from the threshold rule. When the rule overrides the most probable label, the reported confidence is too low.
-- **The verifier was not trained on FEVER**, and its rule cannot combine two sentences that prove a claim only together.
+- **The verifier sometimes answers without support.** It gives SUPPORTS or REFUTES for 8.8% of claims shown unrelated evidence, and wrong answers on NEI claims are now the largest group of failures.
+- **Test claims guided what we improved.** We chose to fine-tune the verifier after an error analysis on test claims. Training, the choice of epoch, the temperature and the decision to adopt it used only training and validation claims.
+- **The second hop gives no measurable gain on FEVER**, with either verifier.
+- **Some ablations cover only the earlier system.** We did not repeat the tests of the number of sentences, the verifier model and the LLM for the final system.
 
 ### Future work
 
-1. Fine-tune the verifier on FEVER. Verifier errors are the largest group, and the strongest published systems do this.
-2. Replace the threshold rule with a small trained classifier over the sentence scores, and calibrate its output directly.
-3. Rerank the weighted fusion, which beat RRF before reranking.
-4. Trigger the second hop only when the first-hop evidence looks incomplete.
-5. Scale to all 5.4 million pages with a compressed index.
+1. Train the verifier to answer NEI when the evidence is unrelated, by adding training claims paired with another claim's evidence.
+2. Fine-tune the reranker on FEVER, since incomplete evidence now causes a larger share of failures. Reranking the weighted fusion, which beat RRF before reranking, is a smaller step in the same direction.
+3. Trigger the second hop only when the first-hop evidence looks incomplete.
+4. Scale to all 5.4 million pages with a compressed index, which would allow a direct comparison with published systems.
 
 ## 11. Conclusion
 
-Combining keyword and dense retrieval, then reranking, finds complete evidence for about 9 in 10 claims in our corpus. The remaining difficulty is deciding what the evidence proves: the verifier and the decision to answer NEI account for most failures. The second hop, which we expected to help, made no measurable difference on FEVER. Our system falls short of the state of the art, and the error analysis points to fine-tuning the verifier as the most promising next step.
+Combining keyword and dense retrieval, then reranking, finds complete evidence for about 9 in 10 claims in our corpus. The remaining difficulty is deciding what the evidence proves. The error analysis of our earlier system pointed to the verifier, and fine-tuning it on FEVER raised the FEVER score from 0.6604 to 0.7508 on all test claims, with confidence values that match accuracy much better. The second hop, which we expected to help, made no measurable difference on FEVER. Our system still falls short of the state of the art, and it sometimes answers from a claim's wording. Reducing unsupported answers on NEI claims is the most promising next step.
 
 ## 12. Individual contributions
 
@@ -307,8 +356,8 @@ Combining keyword and dense retrieval, then reranking, finds complete evidence f
 
 **Name:** [NAME]
 
-- **Component:** NLI scoring, the aggregation rule, temperature scaling, NEI when unsure and the claim-only baselines.
-- **Result:** macro-F1 is 0.6919 with RoBERTa, against 0.5706 with DeBERTa and 0.6274 for the claim-only model. Calibration lowers ECE from 0.2516 to 0.1868.
+- **Component:** NLI scoring, the aggregation rule, fine-tuning the verifier on FEVER, temperature scaling and the claim-only baselines.
+- **Result:** on the 5k subset, fine-tuning raises macro-F1 from 0.6919 to 0.7872, against 0.6274 for the claim-only model. ECE falls from 0.1868 to 0.0437.
 - **Work done personally:** [MEMBER TO FILL]
 
 ## 13. Use of AI tools

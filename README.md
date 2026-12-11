@@ -13,7 +13,7 @@ each evidence sentence it used. Data: FEVER 1.0 and HotpotQA (distractor dev). R
 | 3 · Pipeline v1 (M2, M3, M4; M1 integrates) | 8–14 | done on Kaggle (results below) |
 | 4 · Improvements, ablations, errors | 15–18 | done: 15–17 on Kaggle (results below), 18 drafted in `docs/contributions.md` |
 | Improvement round | after 18 | done on Kaggle (notebook 09): FEVER score 0.6576 → 0.7474 on the 5k subset, 0.6604 → 0.7508 on all dev claims |
-| 5 · Demo, report, viva | 19–21 | 19: demo cache built and checked on Kaggle (notebook 08); 20: report drafted in `docs/report.md` and `docs/report.docx`, members to fill the marked fields; 21: to do |
+| 5 · Demo, report, viva | 19–21 | 19: demo cache of the final system built and checked on Kaggle (notebook 10; notebook 08 built the earlier one); 20: report drafted in `docs/report.md` and `docs/report.docx`, members to fill the marked fields; 21: to do |
 
 ## Repository layout
 
@@ -287,8 +287,8 @@ Same corpus, retrieval and 5 evidence sentences per claim; only the verifier cha
 | all 19,998 | after | 0.7906 | 0.7880 | 0.7508 | 0.0428 |
 
 The accuracy, macro-F1 and FEVER score gains are real differences (bootstrap and two seeds). One check got worse: shown another claim's evidence, the new
-verifier answers NOT ENOUGH INFO on 91.2% of claims, against 97.9% before. The Phase 4 ablations and error analysis and
-the Phase 5 demo describe the system **before** this change.
+verifier answers NOT ENOUGH INFO on 91.2% of claims, against 97.9% before. The Phase 4 ablations and error analysis
+describe the system **before** this change.
 
 ### Final system: error analysis and demo
 
@@ -299,6 +299,10 @@ config. It is a separate notebook because 09 reads the output of 07, so 07 canno
 python -m src.analysis.errors --config configs/errors_final.yaml             # also: failures before / after, retrieval methods
 python -m src.demo            --config configs/demo_final.yaml --live-check  # outputs/demo/cache.json
 ```
+Results on the 5k subset: failures fall from 1,712 to 1,263 (verifier 779 → 439, NEI claims answered SUPPORTS or REFUTES
+721 → 544, evidence chain 134 → 181, fusion / rerank 77 → 98, retriever 1 → 1). FEVER score of the final verifier by
+evidence: BM25 0.6918, fine-tuned dense 0.7074, hybrid 0.7338, reranked 0.7480, two-hop chain 0.7474 (chain vs reranked: not a
+real difference). The live pipeline gives the cached label on 6 of 6 demo claims. `docs/demo_cache.json` holds this demo.
 
 ## NLI checkpoints and FEVER leakage (Prompt 12)
 

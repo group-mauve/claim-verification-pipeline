@@ -88,4 +88,29 @@ We report seed 42 everywhere. Seed 43 gives FEVER score 0.7440 on the 5,000 clai
   (before: 2.1%). So it sometimes answers from the claim's wording or from what it learned in training.
 - Retrieval did not change. More claims now have the right label but incomplete evidence (184 → 212 on the 5,000 claims),
   because the new verifier gets more labels right.
-- The ablations, error analysis and demo (notebooks 07 and 08) describe the **baseline**, not the new verifier.
+- Notebooks 07 and 08 describe the **baseline**. Notebook 10 repeats the error analysis and the demo for the final system.
+
+#### Failures per stage (notebook 10, commit `70584cc`, 5,000 claims)
+
+Notebook 10 gives the same labels as notebook 09 on 5,000 of 5,000 claims.
+
+| Stage | Before | After | Change |
+|---|---|---|---|
+| Retriever | 1 (0.1%) | 1 (0.1%) | 0 |
+| Fusion / rerank | 77 (4.5%) | 98 (7.8%) | +21 |
+| Evidence chain | 134 (7.8%) | 181 (14.3%) | +47 |
+| Verifier | 779 (45.5%) | 439 (34.8%) | −340 |
+| Calibration (NEI claim answered SUPPORTS or REFUTES) | 721 (42.1%) | 544 (43.1%) | −177 |
+| **All failures** | **1,712** | **1,263** | **−449** |
+
+#### Final verifier with each retrieval method (5,000 claims)
+
+| Evidence (top 5) | Label accuracy | Macro-F1 | FEVER score | Final system minus this row, FEVER (95% interval) |
+|---|---|---|---|---|
+| BM25 | 0.7710 | 0.7706 | 0.6918 | +0.0556 (+0.0462 to +0.0646) |
+| Dense, fine-tuned | 0.7784 | 0.7779 | 0.7074 | +0.0400 (+0.0302 to +0.0498) |
+| Hybrid (RRF) | 0.7876 | 0.7860 | 0.7338 | +0.0136 (+0.0062 to +0.0210) |
+| Hybrid + rerank (one hop) | 0.7902 | 0.7877 | 0.7480 | −0.0006 (−0.0030 to +0.0020) |
+| Two-hop chain (final system) | 0.7898 | 0.7872 | 0.7474 | |
+
+With the annotated evidence, the final verifier's label accuracy is 0.8668.
