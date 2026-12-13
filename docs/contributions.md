@@ -1,13 +1,14 @@
 # Individual contributions (Prompt 18)
 
 Three members since December 2026: Nikhil Japtiwale left for personal reasons, and his component (verifier,
-calibration, bias check) was shared as below. Numbers come from `outputs/tables/*` (Kaggle notebooks 02–10) and are also
+calibration, bias check) was shared as below. Atul coordinated the project, ran every Kaggle notebook and
+worked on each component with the member who led it. Numbers come from `outputs/tables/*` (Kaggle notebooks 02–10) and are also
 listed in the README. "5k" = the class-balanced 5,000-claim test subset of FEVER shared-task dev; "all dev" = all
 19,998 dev claims.
 
-## M1 · Data, evaluation harness, BM25, pipeline integration, verifier fine-tuning (Atul)
+## Atul · Data, evaluation harness, BM25, pipeline integration, verifier fine-tuning
 
-**Scripts:** `src/data/*.py`, `src/eval/metrics.py`, `src/retrieval/bm25.py`, `src/pipeline.py`, `src/experiments/ablations.py`, `src/verify/finetune_nli.py`, `src/experiments/improve.py`.
+**Scripts:** `src/data/*.py`, `src/eval/metrics.py`, `src/retrieval/bm25.py`, `src/pipeline.py`, `src/verify/finetune_nli.py`, `src/experiments/improve.py`.
 **Tables:** `outputs/tables/verification.md`, `outputs/tables/ablations.md`.
 **Baseline:** BM25, the first-stage baseline for all other retrievers.
 **Result:** 50,000-page corpus with 100% evidence coverage. The metric code matches the official FEVER scorer.
@@ -18,9 +19,9 @@ another claim's evidence, it answers NEI on 91.2% of claims, against 97.9% befor
 **Example:** "Mason Evans, Jr. grows up in Idaho": BM25 ranks the annotated Boyhood sentence first, because it matches the exact name.
 **Failure:** "Psych takes place in Massachusetts": BM25 returns other Massachusetts sentences and misses the Psych page.
 
-## M2 · Dense retrieval, fine-tuning, hybrid fusion, reranking, claim-only check (Samir)
+## Samir (with Atul) · Dense retrieval, fine-tuning, hybrid fusion, reranking, claim-only check, ablations
 
-**Scripts:** `src/retrieval/dense.py`, `finetune.py`, `hybrid.py`, `rerank.py`, `src/experiments/claim_only.py`.
+**Scripts:** `src/retrieval/dense.py`, `finetune.py`, `hybrid.py`, `rerank.py`, `src/experiments/claim_only.py`, `src/experiments/ablations.py`.
 **Tables:** `outputs/tables/retrieval_final.md`, `ablations.md` (Retrieval method, Reranking), README Phase 3 table.
 **Baseline:** BM25, sentence Recall@10 0.8267, MRR 0.7220 (all dev).
 **Result:** hybrid RRF + cross-encoder rerank: Recall@10 0.9228 (+0.0961), MRR 0.8810 (+0.1590). With the final
@@ -29,9 +30,9 @@ verifier on 5k, FEVER rises from 0.6918 (BM25) to 0.7338 (hybrid) and 0.7480 (re
 **Bias check:** a claim-only DeBERTa (no evidence) reaches macro-F1 0.6274 on 5k; "only", "incapable" and "refused" signal REFUTES.
 **Failure:** "Mason Evans, Jr. grows up": dense returns Marcus C. Evans Jr. Rare exact names need BM25, so the hybrid keeps both retrievers.
 
-## M3 · Two-hop evidence chain, NLI verifier, calibration (Mangesh)
+## Mangesh (with Atul) · Two-hop evidence chain, NLI verifier, calibration, error analysis, demo
 
-**Scripts:** `src/chain/two_hop.py`, `src/verify/nli.py`, `evidence.py`, `calibrate.py`, `src/demo.py`.
+**Scripts:** `src/chain/two_hop.py`, `src/verify/nli.py`, `evidence.py`, `calibrate.py`, `src/analysis/errors.py`, `src/demo.py`.
 **Tables:** `outputs/tables/retrieval_final.md`, `ablations.md` (Hops), `outputs/chain/metrics.json`.
 **Baseline:** one hop (top 5 retrieved sentences).
 **Metric:** supporting-fact recall and F1.

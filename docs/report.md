@@ -328,37 +328,29 @@ Combining keyword and dense retrieval, then reranking, finds complete evidence f
 
 The team began with four members. Nikhil Japtiwale left the project in December 2026 for personal reasons, and the remaining three members shared his component: the verifier, calibration and the bias check.
 
-[TEAM TO CONFIRM: edit each entry so that it describes only the work that member did.]
+Atul Chandrakant Kulkarni coordinated the project and worked on every component with the member who led it. The work is divided into three equal shares, each covering one part of the pipeline with its experiments.
 
-### Member 1: data, evaluation, integration and the fine-tuned verifier
+### Atul Chandrakant Kulkarni: data, evaluation, BM25, integration and the fine-tuned verifier
 
-**Name:** Atul Chandrakant Kulkarni
-
-- **Component:** data splits, the 50,000-page corpus, metric code, BM25, the end-to-end pipeline, the ablations and error analysis, and fine-tuning the verifier on FEVER.
+- **Component:** data splits, the 50,000-page corpus, metric code, BM25, the end-to-end pipeline, and fine-tuning the verifier on FEVER.
 - **Result:** the corpus covers all annotated evidence, and the metric code matches the official FEVER scorer. BM25 reaches Recall@10 0.8267 at 3.85 ms per query. Fine-tuning the verifier raises the FEVER score on all test claims from 0.6604 to 0.7508.
-- **Work done personally:** [MEMBER TO FILL]
+- **Work done personally:** coordinated the team and the plan of work; ran all ten Kaggle notebooks and checked their outputs; built the corpus and the evaluation code; tuned BM25; integrated each component into the pipeline; designed and ran the fine-tuning of the verifier and its before-and-after comparison; assembled the report, presentation and code for submission.
 
-### Member 2: dense retrieval, fusion, reranking and the bias check
+### Samir Subhash Inamdar: dense retrieval, fusion, reranking, bias check and ablations
 
-**Name:** Samir Subhash Inamdar
-
-- **Component:** MiniLM encoding and fine-tuning, the DPR comparison, hybrid fusion, the cross-encoder reranker and the claim-only baselines.
+- **Component:** MiniLM encoding and fine-tuning, the DPR comparison, hybrid fusion, the cross-encoder reranker, the claim-only baselines and the ablation study.
 - **Result:** Recall@10 rises from 0.8267 (BM25) to 0.9228, and MRR from 0.7220 to 0.8810. The claim-only model reaches macro-F1 0.6274 on the 5k subset, which measures how much the wording alone reveals.
-- **Work done personally:** [MEMBER TO FILL]
+- **Work done personally:** led the dense retriever and its fine-tuning with BM25 hard negatives, the comparison with DPR, the fusion and reranking with the rule for keeping the reranker, the claim-only baselines, and the one-factor-at-a-time ablations with the seed and bootstrap tests. Atul ran these experiments on Kaggle and integrated them into the pipeline.
 
-### Member 3: two-hop evidence chain, verifier and calibration
+### Mangesh Subhash Dixit: evidence chain, verifier, calibration, error analysis and demonstration
 
-**Name:** Mangesh Subhash Dixit
-
-- **Component:** bridge entities, the second search, source tracking, the HotpotQA evaluation, NLI scoring with the aggregation rule, temperature scaling and the demonstration.
-- **Result:** HotpotQA supporting-fact F1 rises from 0.4218 to 0.4543, with no measurable gain on FEVER. RoBERTa beats DeBERTa by 0.1213 macro-F1 in the earlier system. Temperature scaling lowers the final system's ECE from 0.1205 to 0.0428.
-- **Work done personally:** [MEMBER TO FILL]
+- **Component:** bridge entities, the second search, source tracking, the HotpotQA evaluation, NLI scoring with the aggregation rule, temperature scaling, the error analysis and the demonstration.
+- **Result:** HotpotQA supporting-fact F1 rises from 0.4218 to 0.4543, with no measurable gain on FEVER. RoBERTa beats DeBERTa by 0.1213 macro-F1 in the earlier system. Temperature scaling lowers the final system's ECE from 0.1205 to 0.0428. The error analysis attributes each failure to a stage.
+- **Work done personally:** led the two-hop evidence chain and its evaluation on HotpotQA, the verifier's decision rule and thresholds, temperature scaling, the error analysis by oracle substitution, and the demonstration notebook. Atul ran these experiments on Kaggle and integrated them into the pipeline.
 
 ## 13. Use of AI tools
 
 We used Claude Code, an AI coding assistant, during this project. Working one phase at a time from a written plan of 21 steps, it wrote most of the code, notebooks and tests, helped find the causes of errors, and drafted this report. The team ran the notebooks on Kaggle, returned the outputs and errors, and decided when to move to the next step. All results in this report come from those runs.
-
-[TEAM TO CONFIRM: correct this statement if needed, and add any other AI tools used.]
 
 | Member | Shareable conversation links |
 |---|---|

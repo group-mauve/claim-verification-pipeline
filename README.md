@@ -13,7 +13,7 @@ each evidence sentence it used. Data: FEVER 1.0 and HotpotQA (distractor dev). R
 | 3 · Pipeline v1 (M2, M3; M1 integrates) | 8–14 | done on Kaggle (results below) |
 | 4 · Improvements, ablations, errors | 15–18 | done: 15–17 on Kaggle (results below), 18 drafted in `docs/contributions.md` |
 | Improvement round | after 18 | done on Kaggle (notebook 09): FEVER score 0.6576 → 0.7474 on the 5k subset, 0.6604 → 0.7508 on all dev claims |
-| 5 · Demo, report, viva | 19–21 | 19: demo cache of the final system built and checked on Kaggle (notebook 10; notebook 08 built the earlier one); 20: report drafted in `docs/report.md` and `docs/report.docx`, members to fill the marked fields; 21: to do |
+| 5 · Demo, report, submission | 19–20 | 19: demo cache of the final system built and checked on Kaggle (notebook 10; notebook 08 built the earlier one); 20: report in `docs/report.md` and `docs/report.docx` |
 
 ## Repository layout
 
@@ -132,7 +132,7 @@ python -m src.verify.calibrate   --config configs/calibrate.yaml           # Pro
 python -m src.pipeline --table verification                                # Prompt 14: outputs/tables/verification.md
 ```
 
-Design points to explain in the viva:
+Design points:
 - **Every tuned number comes from validation.** BM25 k1/b, the fusion alpha, the rerank decision, the hop-2
   threshold, theta_e/theta_c, T and tau are all fitted on the 2,000 validation claims and applied once to test.
 - **Rerank decision rule.** "Noise between two seeds" = the MRR difference between two hybrid runs whose dense
@@ -193,7 +193,7 @@ python -m src.analysis.errors        --config configs/errors.yaml           # Pr
 python -m src.experiments.claim_only --config configs/claim_only.yaml       # Prompt 15 (after 16: compares with the best config)
 ```
 
-Design points to explain in the viva:
+Design points:
 - **Best configuration on validation.** Verifier x aggregation = the pair with the best validation macro-F1 among
   {DeBERTa, RoBERTa-MNLI} x {per sentence, concatenated}; 1 or 2 hops by validation FEVER score; calibration on.
   Every ablation row then changes one factor from that configuration.
@@ -332,7 +332,7 @@ such as `ynie/roberta-large-snli_mnli_fever_anli` were trained on FEVER-NLI and 
   max 384 tokens, class-weighted loss, seed 42 (43 for noise). About 45 minutes per seed on a T4.
 - Claim-only transformer: 1 epoch, batch 32, learning rate 2e-5, 10% warmup, max 64 tokens, seed 42.
 
-## Design choice to explain in the viva
+## Design choice: our own BM25 for the decoy search
 
 The decoy search in Prompt 3 uses `src/data/page_bm25.py`, a short BM25 written with scipy sparse
 matrices, instead of Pyserini. Every page becomes a row of BM25 term weights, a claim becomes a 0/1
