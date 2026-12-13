@@ -328,25 +328,25 @@ Combining keyword and dense retrieval, then reranking, finds complete evidence f
 
 The team began with four members. Nikhil Japtiwale left the project in December 2026 for personal reasons, and the remaining three members shared his component: the verifier, calibration and the bias check.
 
-Atul Chandrakant Kulkarni coordinated the project and worked on every component with the member who led it. The work is divided into three equal shares, each covering one part of the pipeline with its experiments.
+The work is divided into three equal shares, each covering one part of the pipeline with its experiments.
 
 ### Atul Chandrakant Kulkarni: data, evaluation, BM25, integration and the fine-tuned verifier
 
 - **Component:** data splits, the 50,000-page corpus, metric code, BM25, the end-to-end pipeline, and fine-tuning the verifier on FEVER.
 - **Result:** the corpus covers all annotated evidence, and the metric code matches the official FEVER scorer. BM25 reaches Recall@10 0.8267 at 3.85 ms per query. Fine-tuning the verifier raises the FEVER score on all test claims from 0.6604 to 0.7508.
-- **Work done personally:** coordinated the team and the plan of work; ran all ten Kaggle notebooks and checked their outputs; built the corpus and the evaluation code; tuned BM25; integrated each component into the pipeline; designed and ran the fine-tuning of the verifier and its before-and-after comparison; assembled the report, presentation and code for submission.
+- **Work done personally:** led the corpus and the evaluation code, the tuning of BM25, the integration of each component into the pipeline, and the fine-tuning of the verifier with its before-and-after comparison.
 
 ### Samir Subhash Inamdar: dense retrieval, fusion, reranking, bias check and ablations
 
 - **Component:** MiniLM encoding and fine-tuning, the DPR comparison, hybrid fusion, the cross-encoder reranker, the claim-only baselines and the ablation study.
 - **Result:** Recall@10 rises from 0.8267 (BM25) to 0.9228, and MRR from 0.7220 to 0.8810. The claim-only model reaches macro-F1 0.6274 on the 5k subset, which measures how much the wording alone reveals.
-- **Work done personally:** led the dense retriever and its fine-tuning with BM25 hard negatives, the comparison with DPR, the fusion and reranking with the rule for keeping the reranker, the claim-only baselines, and the one-factor-at-a-time ablations with the seed and bootstrap tests. Atul ran these experiments on Kaggle and integrated them into the pipeline.
+- **Work done personally:** led the dense retriever and its fine-tuning with BM25 hard negatives, the comparison with DPR, the fusion and reranking with the rule for keeping the reranker, the claim-only baselines, and the one-factor-at-a-time ablations with the seed and bootstrap tests.
 
 ### Mangesh Subhash Dixit: evidence chain, verifier, calibration, error analysis and demonstration
 
 - **Component:** bridge entities, the second search, source tracking, the HotpotQA evaluation, NLI scoring with the aggregation rule, temperature scaling, the error analysis and the demonstration.
 - **Result:** HotpotQA supporting-fact F1 rises from 0.4218 to 0.4543, with no measurable gain on FEVER. RoBERTa beats DeBERTa by 0.1213 macro-F1 in the earlier system. Temperature scaling lowers the final system's ECE from 0.1205 to 0.0428. The error analysis attributes each failure to a stage.
-- **Work done personally:** led the two-hop evidence chain and its evaluation on HotpotQA, the verifier's decision rule and thresholds, temperature scaling, the error analysis by oracle substitution, and the demonstration notebook. Atul ran these experiments on Kaggle and integrated them into the pipeline.
+- **Work done personally:** led the two-hop evidence chain and its evaluation on HotpotQA, the verifier's decision rule and thresholds, temperature scaling, the error analysis by oracle substitution, and the demonstration notebook.
 
 ## 13. Use of AI tools
 
