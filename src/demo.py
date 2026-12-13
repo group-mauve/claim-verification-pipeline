@@ -399,8 +399,20 @@ def _title(p: str) -> str:
     return readable_title(p)
 
 
+def _readable(text: str) -> str:
+    """Display form of a dump sentence: brackets for -LRB- / -LSB- tokens, no spaces inside brackets or before punctuation."""
+    import re
+
+    from src.utils import clean_text
+
+    text = clean_text(text)
+    text = re.sub(r"([(\[{]) ", r"\1", text)
+    text = re.sub(r" ([)\]},.;:!?%])", r"\1", text)
+    return re.sub(r" ('s|'|n't)\b", r"\1", text)
+
+
 def _cut(text: str, n: int = 140) -> str:
-    text = text.replace("|", "/")
+    text = _readable(text).replace("|", "/")
     return text if len(text) <= n else text[: n - 1] + "…"
 
 
