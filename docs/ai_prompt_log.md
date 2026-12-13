@@ -55,8 +55,7 @@ Engineering rules:
 - Cache anything expensive (corpus, indexes, embeddings, model outputs) as files that can be
   uploaded as Kaggle Datasets.
 - Print sanity checks (counts, shapes, example rows) after every step.
-- Explain the code in plain language after writing it, because each team member must be able to
-  explain their part in a viva.
+- Explain the code in plain language after writing it.
 
 Wait for my next message, which will contain the specific task.
 ```
