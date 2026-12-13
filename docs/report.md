@@ -352,11 +352,14 @@ The work is divided into three equal shares, each covering one part of the pipel
 
 We used Claude Code, an AI coding assistant, during this project. Working one phase at a time from a written plan of 21 steps, it wrote most of the code, notebooks and tests, helped find the causes of errors, and drafted this report. The team ran the notebooks on Kaggle, returned the outputs and errors, and decided when to move to the next step. All results in this report come from those runs.
 
-| Member | Shareable conversation links |
+Claude Code runs locally, so its conversations have no shareable links. Instead, the codebase includes the prompt log, docs/ai_prompt_log.md, with a PDF copy, AI_Prompt_Log.pdf, at the top level of the submission. It lists the implementation prompts the code was built from, with the notebook that runs each one, grouped by the member responsible.
+
+| Member | Prompts in the log |
 |---|---|
-| Atul Chandrakant Kulkarni | [LINKS] |
-| Samir Subhash Inamdar | [LINKS] |
-| Mangesh Subhash Dixit | [LINKS] |
+| Atul Chandrakant Kulkarni | 1-5, 14 and 22: data, splits, corpus, metrics, BM25, end-to-end pipeline, verifier fine-tuning |
+| Samir Subhash Inamdar | 6-10, 15 and 16: dense retrieval, DPR comparison, fine-tuning, fusion, reranking, claim-only check, ablations |
+| Mangesh Subhash Dixit | 11-13, 17, 19 and 23: evidence chain, verifier, calibration, error analysis, demo, final-system rerun |
+| Whole team | 0, 18 and 20: project context, contribution summaries, report draft |
 
 ## References and acknowledgements
 
