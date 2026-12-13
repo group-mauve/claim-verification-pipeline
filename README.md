@@ -243,7 +243,7 @@ avoided, refuses, anyone, refused, only.
 | Notebook | Session | Inputs | Produces |
 |---|---|---|---|
 | `08_demo_cache.ipynb` | GPU T4, Internet on | `fever-corpus-v1`, outputs of 02, 04, 05 and 07 | `outputs/demo/cache.json` (5 claims, every step), live check |
-| `demo.ipynb` | CPU, Internet off | output of 08 | the demo: 4 steps per claim, each under 5 seconds |
+| `demo.ipynb` | CPU, Internet off | `docs/demo_cache.json` (final system, from notebook 10) or the output of 10 | the demo: 4 steps per claim, each under 5 seconds |
 
 ```
 python -m src.demo --config configs/demo.yaml --live-check   # cache + live pipeline on the same claims
