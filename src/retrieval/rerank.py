@@ -1,4 +1,4 @@
-"""Prompt 10 (M2, optional): rerank the hybrid top 50 with a cross-encoder.
+"""Prompt 10 (optional): rerank the hybrid top 50 with a cross-encoder.
 
 Run (GPU session, after Prompt 9):
     python -m src.retrieval.rerank --config configs/rerank.yaml

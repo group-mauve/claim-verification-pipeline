@@ -1,4 +1,4 @@
-"""Prompt 5 (M1): BM25 sentence retrieval with Pyserini (Lucene), plus a rank_bm25 fallback.
+"""Prompt 5: BM25 sentence retrieval with Pyserini (Lucene), plus a rank_bm25 fallback.
 
 Run:
     python -m src.retrieval.bm25 --config configs/bm25.yaml            # full run (Pyserini, needs Java 21)

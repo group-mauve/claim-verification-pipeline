@@ -1,4 +1,4 @@
-"""Prompt 16 (all; M1 runs it): ablation tables, one factor changed at a time from the best configuration.
+"""Prompt 16: ablation tables, one factor changed at a time from the best configuration.
 
 Run (GPU session; most NLI logits come from the cache of notebook 06):
     python -m src.experiments.ablations --config configs/ablations.yaml

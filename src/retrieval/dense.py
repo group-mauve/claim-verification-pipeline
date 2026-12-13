@@ -1,4 +1,4 @@
-"""Prompt 6 (M2): dense retrieval with a sentence-transformers bi-encoder and an exact FAISS index.
+"""Prompt 6: dense retrieval with a sentence-transformers bi-encoder and an exact FAISS index.
 
 Run (GPU session):
     python -m src.retrieval.dense --config configs/dense_offshelf.yaml

@@ -1,4 +1,4 @@
-"""Prompt 7 (M2): compare the DPR checkpoint with MiniLM on the 5k test subset.
+"""Prompt 7: compare the DPR checkpoint with MiniLM on the 5k test subset.
 
 Run (GPU session, after Prompts 5 and 6):
     python -m src.retrieval.dpr_compare --config configs/dpr_compare.yaml

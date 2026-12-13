@@ -1,4 +1,4 @@
-# Prompt 8: fine-tune MiniLM with in-batch + BM25 hard negatives (owner M2). Needs a GPU.
+# Prompt 8: fine-tune MiniLM with in-batch + BM25 hard negatives. Needs a GPU.
 # A second seed for the noise estimate: python -m src.retrieval.finetune --config configs/finetune.yaml --seed 43
 run_name: finetune
 seed: 42

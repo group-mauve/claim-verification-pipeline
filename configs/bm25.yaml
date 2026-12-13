@@ -1,4 +1,4 @@
-# Prompt 5: BM25 baseline (owner M1). CPU only.
+# Prompt 5: BM25 baseline. CPU only.
 run_name: bm25
 seed: 42
 test_subset: full            # full | 5k

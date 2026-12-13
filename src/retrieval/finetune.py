@@ -1,4 +1,4 @@
-"""Prompt 8 (M2): fine-tune MiniLM the DPR way (in-batch negatives + one BM25 hard negative per claim).
+"""Prompt 8: fine-tune MiniLM the DPR way (in-batch negatives + one BM25 hard negative per claim).
 
 Run (GPU session, after Prompt 5 so that outputs/bm25/run_train.jsonl exists):
     python -m src.retrieval.finetune --config configs/finetune.yaml              # seed 42 -> dense_ft

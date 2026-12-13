@@ -4,16 +4,16 @@ Given a claim, the system retrieves evidence sentences from Wikipedia, chains ev
 two hops, and labels the claim SUPPORTS / REFUTES / NOT ENOUGH INFO with the (page, sentence id) of
 each evidence sentence it used. Data: FEVER 1.0 and HotpotQA (distractor dev). Runs on Kaggle.
 
-## Status
+## Project phases
 
-| Phase | Prompts | Status |
+| Phase | Prompts | Outcome |
 |---|---|---|
-| 1 · Data and evaluation harness (M1) | 1–4 | done on Kaggle: all counts verified, corpus 50,000 pages / 308,328 sentences, 100% S/R evidence coverage |
-| 2 · Baselines (M1, M2) | 5–7 | done on Kaggle (results below) |
-| 3 · Pipeline v1 (M2, M3; M1 integrates) | 8–14 | done on Kaggle (results below) |
-| 4 · Improvements, ablations, errors | 15–18 | done: 15–17 on Kaggle (results below), 18 drafted in `docs/contributions.md` |
-| Improvement round | after 18 | done on Kaggle (notebook 09): FEVER score 0.6576 → 0.7474 on the 5k subset, 0.6604 → 0.7508 on all dev claims |
-| 5 · Demo, report, submission | 19–20 | 19: demo cache of the final system built and checked on Kaggle (notebook 10; notebook 08 built the earlier one); 20: report in `docs/report.md` and `docs/report.docx` |
+| 1 · Data and evaluation harness | 1–4 | all counts verified on Kaggle; corpus 50,000 pages / 308,328 sentences, 100% S/R evidence coverage |
+| 2 · Baselines | 5–7 | BM25, MiniLM and DPR results below |
+| 3 · Pipeline v1 | 8–14 | fine-tuned retrieval, fusion, rerank, chain, verifier; results below |
+| 4 · Improvements, ablations, errors | 15–18 | bias check, ablations and error analysis below; contributions in `docs/contributions.md` |
+| Improvement round | 21–22 | notebooks 09 and 10: FEVER score 0.6576 → 0.7474 on the 5k subset, 0.6604 → 0.7508 on all dev claims |
+| 5 · Demo and report | 19–20 | demo of the final system (notebook 10 builds its cache; notebook 08 built the earlier one); report in `docs/report.md` and `docs/report.docx` |
 
 ## Repository layout
 
@@ -25,7 +25,7 @@ src/data/splits.py         Prompt 2: train 30k / val 2k / test_full / test_5k
 src/data/page_bm25.py      sparse-matrix BM25 used to find decoy pages
 src/data/build_corpus.py   Prompt 3: restricted ~50k-page corpus
 src/retrieval/common.py    shared run-file format, evaluation, latency, exact vector search
-src/retrieval/bm25.py      Prompt 5: Pyserini BM25 (+ rank_bm25 quick test), k1/b tuning
+src/retrieval/bm25.py      Prompt 5: Pyserini BM25, k1/b tuning
 src/retrieval/dense.py     Prompt 6: MiniLM bi-encoder, sharded encoding, FAISS IndexFlatIP
 src/retrieval/dpr_compare.py Prompt 7: DPR checkpoint vs MiniLM on test_5k
 src/retrieval/finetune.py  Prompt 8: MiniLM fine-tuned with in-batch + BM25 hard negatives
@@ -61,7 +61,7 @@ notebooks/10_final_system.ipynb  error analysis and demo with the fine-tuned ver
 notebooks/demo.ipynb       Prompt 19: the demo, offline from the cache (no GPU, no Internet)
 configs/pipeline_*.yaml    one file per pipeline row; pipeline_base.yaml lists the table rows
 data/README.md             data sources, file layout, Kaggle Dataset upload steps
-docs/contributions.md      Prompt 18: individual contribution summaries (M1-M3)
+docs/contributions.md      Prompt 18: individual contribution summaries
 docs/improvement_log.md    every change after the first complete version, with results before and after
 docs/report.md, report.docx  Prompt 20: project report (figures in docs/figures/)
 outputs/<run_name>/<step>/ run.log, config_used.yaml, metrics.json for every script run
@@ -73,7 +73,7 @@ On Kaggle, follow `notebooks/01_data.ipynb`. Locally or in any shell, from the r
 
 ```
 pip install -r requirements.txt
-git clone https://github.com/sheffieldnlp/fever-scorer   # then add its src/ folder to PYTHONPATH (pip install fails)
+git clone https://github.com/sheffieldnlp/fever-scorer   # then add its src/ folder to PYTHONPATH (it has no pip package)
 python -m pytest -q                                   # metric tests
 python -m src.data.download     --config configs/data.yaml
 python -m src.data.splits       --config configs/data.yaml
@@ -308,8 +308,8 @@ real difference). The live pipeline gives the cached label on 6 of 6 demo claims
 
 | Checkpoint | Fine-tuned on (model card) | Trained on FEVER? |
 |---|---|---|
-| `cross-encoder/nli-deberta-v3-base` (main) | SNLI + MultiNLI | No |
-| `roberta-large-mnli` (comparison) | MultiNLI | No |
+| `cross-encoder/nli-deberta-v3-base` (first verifier) | SNLI + MultiNLI | No |
+| `roberta-large-mnli` (chosen verifier, then fine-tuned on FEVER) | MultiNLI | No |
 | `cross-encoder/ms-marco-MiniLM-L-6-v2` (reranker) | MS MARCO passage ranking | No |
 
 As downloaded, neither NLI model saw FEVER claims or labels, so there is no label leakage. The improvement round then
@@ -339,7 +339,7 @@ matrices, instead of Pyserini. Every page becomes a row of BM25 term weights, a 
 term vector, and one sparse matrix product scores all 5.4M pages at once. This avoids installing
 Java just to build a temporary index. Pyserini remains the main sparse retriever in Prompt 5.
 
-## Unicode page titles (important for everyone)
+## Unicode page titles
 
 FEVER stores accented page titles in two Unicode forms (e.g. `García` as one character or as
 `i` + combining accent), even within the claim files. All code converts titles with

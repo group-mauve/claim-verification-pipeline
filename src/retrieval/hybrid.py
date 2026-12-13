@@ -1,4 +1,4 @@
-"""Prompt 9 (M2): hybrid retrieval, fusing the BM25 and fine-tuned dense top-100 lists.
+"""Prompt 9: hybrid retrieval, fusing the BM25 and fine-tuned dense top-100 lists.
 
 Run (CPU is enough; needs the run files of Prompts 5 and 8):
     python -m src.retrieval.hybrid --config configs/hybrid.yaml

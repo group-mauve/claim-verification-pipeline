@@ -1,4 +1,4 @@
-"""Prompt 11 (M3): two-hop evidence chain.
+"""Prompt 11: two-hop evidence chain.
 
 Run (GPU preferred, CPU works; needs Prompts 8-9 outputs):
     python -m src.chain.two_hop --config configs/chain.yaml

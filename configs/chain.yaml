@@ -1,4 +1,4 @@
-# Prompt 11: two-hop evidence chain (owner M3). GPU preferred (HotpotQA encoding), CPU works.
+# Prompt 11: two-hop evidence chain. GPU preferred (HotpotQA encoding), CPU works.
 run_name: chain
 seed: 42
 test_subset: full

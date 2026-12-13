@@ -1,4 +1,4 @@
-# Prompt 10: optional cross-encoder rerank of the hybrid top 50 (owner M2). Needs a GPU.
+# Prompt 10: optional cross-encoder rerank of the hybrid top 50. Needs a GPU.
 run_name: rerank
 seed: 42
 test_subset: full

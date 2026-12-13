@@ -1,4 +1,4 @@
-# Prompt 19 (M3): demo cache (python -m src.demo) and the optional live pipeline. Needs the outputs of
+# Prompt 19: demo cache (python -m src.demo) and the optional live pipeline. Needs the outputs of
 # notebooks 02 (BM25 run), 04 (dense run, model, embeddings, rerank decision), 05 (chains) and 07 (ablations,
 # error analysis, NLI cache).
 base: experiments_base.yaml

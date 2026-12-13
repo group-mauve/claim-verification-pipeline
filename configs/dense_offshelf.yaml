@@ -1,4 +1,4 @@
-# Prompt 6: off-the-shelf dense retrieval (owner M2). Needs a GPU (T4 / P100).
+# Prompt 6: off-the-shelf dense retrieval. Needs a GPU (T4 / P100).
 run_name: dense_offshelf
 seed: 42
 test_subset: full            # full | 5k

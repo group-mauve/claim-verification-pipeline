@@ -1,4 +1,4 @@
-# Prompt 7: DPR checkpoint vs MiniLM on the 5k test subset (owner M2). Needs a GPU.
+# Prompt 7: DPR checkpoint vs MiniLM on the 5k test subset. Needs a GPU.
 run_name: dpr_compare
 seed: 42
 

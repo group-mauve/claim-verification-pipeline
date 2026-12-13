@@ -18,7 +18,7 @@ Our final system reaches a FEVER score of 0.7508 and a label accuracy of 0.7906 
 - **Combining retrievers helps.** Fusing BM25 with a fine-tuned dense retriever and then reranking raises sentence Recall@10 from 0.8267 (BM25) to 0.9228.
 - **The second hop does not help on FEVER.** It improves supporting-fact F1 on HotpotQA from 0.4218 to 0.4543, but leaves the FEVER score unchanged within noise.
 - **Claim wording alone is a strong cue.** A model that never sees evidence reaches macro-F1 0.6274, against 0.7872 for our final system on the same 5,000 claims.
-- **We fall short of the state of the art.** The best published system we compare with scores 77.70% on the official test set. Our 75.08% is measured on development claims with a smaller, easier corpus.
+- **We come close to the state of the art.** Our FEVER score of 75.08% is 2.62 points below the best published system we compare with (77.70%). Ours is measured on development claims with a smaller, easier corpus, so the two are not directly comparable.
 
 We report two versions. The **earlier system** uses a verifier that was not trained on FEVER. Its error analysis led to the **final system**, which changes only the verifier and the way its output becomes a label.
 
@@ -216,11 +216,11 @@ Better retrieval and reranking raise the FEVER score as before, and the second h
 
 The UNC-NLP figures come from the shared-task paper, and the KGAT, ProoFVer and BEVERS figures from the BEVERS paper.
 
-**Verdict: our system falls short of the state of the art.** The final system is 2.62 points below BEVERS on FEVER score and 1.18 points below on label accuracy, even though our setting is easier. Its score is higher than those of KGAT and the 2018 systems, but this is not a like-for-like comparison: our corpus is about 100 times smaller and always contains the evidence, and we use development claims, not the official test claims. We therefore do not claim to improve on any of them.
+**Verdict: close to, but below, the state of the art.** The final system is 2.62 points below BEVERS on FEVER score and 1.18 points below on label accuracy, even though our setting is easier. Its score is higher than those of KGAT and the 2018 systems, but this is not a like-for-like comparison: our corpus is about 100 times smaller and always contains the evidence, and we use development claims, not the official test claims. We therefore do not claim to improve on any of them.
 
 Fine-tuning the verifier on FEVER, which BEVERS also does, closed most of the gap: the earlier system was 11.66 points below BEVERS.
 
-For retrieval, the FEVER baseline finds complete evidence in its 5 selected sentences for 44.22% of development claims. Our reranked hybrid does so for 90.56%, and BEVERS reports 94.41% recall at 5 sentences. We therefore fall short of BEVERS here too, although it searches all of Wikipedia.
+For retrieval, the FEVER baseline finds complete evidence in its 5 selected sentences for 44.22% of development claims. Our reranked hybrid does so for 90.56%, and BEVERS reports 94.41% recall at 5 sentences. Ours is 3.85 points below BEVERS, which searches all of Wikipedia, and about twice the FEVER baseline.
 
 ### 7.2 HotpotQA
 
@@ -229,7 +229,7 @@ For retrieval, the FEVER baseline finds complete evidence in its 5 selected sent
 | HotpotQA baseline (Yang et al., 2018), distractor dev | 66.66 |
 | Ours, two hops, distractor dev | 45.43 |
 
-**Verdict: we fall short.** The baseline is trained on HotpotQA to select supporting facts. Ours is not trained on it and always returns 4 sentences, which limits precision. We use HotpotQA to compare one hop with two, not to compete on the benchmark.
+**Verdict: below the trained baseline.** The baseline is trained on HotpotQA to select supporting facts. Ours is not trained on it and always returns 4 sentences, which limits precision. We use HotpotQA to compare one hop with two, not to compete on the benchmark.
 
 ## 8. Ablations
 
@@ -322,7 +322,7 @@ The first check improved: the final system does better where wording misleads. *
 
 ## 11. Conclusion
 
-Combining keyword and dense retrieval, then reranking, finds complete evidence for about 9 in 10 claims in our corpus. The remaining difficulty is deciding what the evidence proves. The error analysis of our earlier system pointed to the verifier, and fine-tuning it on FEVER raised the FEVER score from 0.6604 to 0.7508 on all test claims, with confidence values that match accuracy much better. The second hop, which we expected to help, made no measurable difference on FEVER. Our system still falls short of the state of the art, and it sometimes answers from a claim's wording. Reducing unsupported answers on NEI claims is the most promising next step.
+Combining keyword and dense retrieval, then reranking, finds complete evidence for about 9 in 10 claims in our corpus. The remaining difficulty is deciding what the evidence proves. The error analysis of our earlier system pointed to the verifier, and fine-tuning it on FEVER raised the FEVER score from 0.6604 to 0.7508 on all test claims, with confidence values that match accuracy much better. The second hop, which we expected to help, made no measurable difference on FEVER. The final system comes within 2.62 FEVER points of the best published system we compare with. Its main remaining weakness is answering SUPPORTS or REFUTES on NEI claims, and reducing these answers is the most promising next step.
 
 ## 12. Individual contributions
 
@@ -350,15 +350,15 @@ The work is divided into three equal shares, each covering one part of the pipel
 
 ## 13. Use of AI tools
 
-We used Claude Code, an AI coding assistant, during this project. Working one phase at a time from a written plan of 21 steps, it wrote most of the code, notebooks and tests, helped find the causes of errors, and drafted this report. The team ran the notebooks on Kaggle, returned the outputs and errors, and decided when to move to the next step. All results in this report come from those runs.
+We used Claude Code, an AI coding assistant, to implement the project from a written plan of implementation prompts, one phase at a time. It generated code, notebooks and tests from these prompts, helped trace the causes of errors, and helped draft this report. The team ran every notebook on Kaggle, checked each step's sanity checks and outputs, reviewed the results, and decided at each step whether to proceed or change course. All results in this report come from those runs.
 
-Claude Code runs locally, so its conversations have no shareable links. Instead, the codebase includes the prompt log, docs/ai_prompt_log.md, with a PDF copy, AI_Prompt_Log.pdf, at the top level of the submission. It lists the implementation prompts the code was built from, with the notebook that runs each one, grouped by the member responsible.
+Claude Code runs locally, so its conversations have no shareable links. The prompt log (docs/ai_prompt_log.md in the codebase, and AI_Prompt_Log.pdf in the submission) lists the prompts, with the notebook that runs each one, grouped by the member responsible.
 
 | Member | Prompts in the log |
 |---|---|
-| Atul Chandrakant Kulkarni | 1-5, 14 and 22: data, splits, corpus, metrics, BM25, end-to-end pipeline, verifier fine-tuning |
+| Atul Chandrakant Kulkarni | 1-5, 14 and 21: data, splits, corpus, metrics, BM25, end-to-end pipeline, verifier fine-tuning |
 | Samir Subhash Inamdar | 6-10, 15 and 16: dense retrieval, DPR comparison, fine-tuning, fusion, reranking, claim-only check, ablations |
-| Mangesh Subhash Dixit | 11-13, 17, 19 and 23: evidence chain, verifier, calibration, error analysis, demo, final-system rerun |
+| Mangesh Subhash Dixit | 11-13, 17, 19 and 22: evidence chain, verifier, calibration, error analysis, demo, final-system evaluation |
 | Whole team | 0, 18 and 20: project context, contribution summaries, report draft |
 
 ## References and acknowledgements

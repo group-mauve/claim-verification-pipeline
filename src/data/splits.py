@@ -1,4 +1,4 @@
-"""Prompt 2 (M1): build train / validation / test splits.
+"""Prompt 2: build train / validation / test splits.
 
 Run:
     python -m src.data.splits --config configs/data.yaml

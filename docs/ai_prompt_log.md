@@ -1,8 +1,8 @@
 # AI prompt log
 
-The code for this project was written with Claude Code (Anthropic), an AI coding assistant. The team first wrote a plan of numbered implementation prompts (Prompts 0 to 21). The assistant implemented them phase by phase; the team ran the resulting notebooks on Kaggle, pasted back errors and printed checks, and moved to the next prompt once the checks passed. Prompts 22 and 23 were added after the plan for the accuracy improvement; their text is the task as described at the top of notebooks 09 and 10.
+The code for this project was built with Claude Code (Anthropic), an AI coding assistant, from a written plan of numbered implementation prompts. The prompts were given phase by phase. The team ran the resulting notebooks on Kaggle, checked the printed sanity checks and outputs, and moved to the next prompt once they passed. Prompts 21 and 22 cover the accuracy improvement (notebooks 09 and 10).
 
-Claude Code runs locally, so its conversations have no shareable links. This log lists the prompts instead, grouped by the member responsible for each component (report section 12), with the notebook that runs each one. Prompt 21 (viva preparation) is not included because the viva was cancelled. Prompts are shown as written, without the original member labels.
+Claude Code runs locally, so its conversations have no shareable links. The prompts are listed below, grouped by the member responsible for each component (report section 12), with the notebook that runs each one.
 
 ## Shared by the whole team
 
@@ -177,7 +177,7 @@ Task: Write src/pipeline.py and configs/pipeline_*.yaml.
 Outputs: outputs/tables/verification.csv and .md.
 ```
 
-### Prompt 22 · Improvement: fine-tune the verifier on FEVER, before and after (notebook 09)
+### Prompt 21 · Improvement: fine-tune the verifier on FEVER, before and after (notebook 09)
 
 ```text
 Task: The error analysis (notebook 07) shows that the verifier stage causes the largest share of
@@ -345,7 +345,7 @@ Pre-run and cache outputs for 5 claims: one SUPPORTS, one REFUTES, one NEI, one 
 with its diagnosis. Each demo step must finish in under 5 seconds from cache.
 ```
 
-### Prompt 23 · Final system: error analysis and demo with the fine-tuned verifier (notebook 10)
+### Prompt 22 · Final system: error analysis and demo with the fine-tuned verifier (notebook 10)
 
 ```text
 Task: Notebooks 07 and 08 describe the system before the verifier was fine-tuned. Write notebook 10

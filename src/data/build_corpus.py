@@ -1,4 +1,4 @@
-"""Prompt 3 (M1): build the restricted Wikipedia corpus (~50k pages, <= 1M sentences).
+"""Prompt 3: build the restricted Wikipedia corpus (~50k pages, <= 1M sentences).
 
 Run (after download.py and splits.py):
     python -m src.data.build_corpus --config configs/data.yaml

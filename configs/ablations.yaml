@@ -1,4 +1,4 @@
-# Prompt 16: ablations, one factor at a time from the best configuration (all; M1 runs it). Needs a GPU.
+# Prompt 16: ablations, one factor at a time from the best configuration. Needs a GPU.
 base: experiments_base.yaml
 run_name: ablations
 

@@ -1,4 +1,4 @@
-# Prompt 9: hybrid retrieval with RRF and weighted score fusion (owner M2). CPU is enough.
+# Prompt 9: hybrid retrieval with RRF and weighted score fusion. CPU is enough.
 run_name: hybrid
 seed: 42
 test_subset: full

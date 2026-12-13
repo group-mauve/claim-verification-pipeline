@@ -1,4 +1,4 @@
-"""Prompt 4 (M1): every evaluation metric used in the project.
+"""Prompt 4: every evaluation metric used in the project.
 
 Conventions
 - A ranked list is a Python list, best first. Items can be anything hashable: a page id

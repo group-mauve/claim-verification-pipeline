@@ -1,4 +1,4 @@
-# Prompt 14: settings shared by every pipeline_*.yaml (owner M1).
+# Prompt 14: settings shared by every pipeline_*.yaml.
 # Reproduce the table: python -m src.pipeline --table verification
 seed: 42
 test_subset: full

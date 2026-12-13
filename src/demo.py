@@ -1,4 +1,4 @@
-"""Prompt 19 (M3): demo of the whole pipeline on one claim, step by step.
+"""Prompt 19: demo of the whole pipeline on one claim, step by step.
 
 Build the cache (Kaggle notebook 08; CPU is enough, the live check needs a GPU and Internet):
     python -m src.demo --config configs/demo.yaml

@@ -1,4 +1,4 @@
-"""Prompt 14 (M1, integrating everyone's modules): end-to-end pipeline, FEVER score, results table.
+"""Prompt 14: end-to-end pipeline, FEVER score, results table.
 
 Run:
     python -m src.pipeline --table verification                    # every row of the verification table

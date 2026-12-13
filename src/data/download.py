@@ -1,4 +1,4 @@
-"""Prompt 1 (M1): download FEVER + HotpotQA, parse the Wikipedia dump to Parquet, verify counts.
+"""Prompt 1: download FEVER + HotpotQA, parse the Wikipedia dump to Parquet, verify counts.
 
 Run:
     python -m src.data.download --config configs/data.yaml
